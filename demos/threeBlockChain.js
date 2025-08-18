@@ -24,19 +24,18 @@ export class ThreeBlockChainDemo {
     }
 
     animate(t, animPhase) {
-        // Animation logic: cycle through three phases
-        let t1 = 0, t2 = 0, t3 = 0;
+        // Two-phase animation: phase 0 (0→1), phase 1 (1→0)
         if (animPhase === 0) {
-            t1 = t;
-        } else if (animPhase === 1) {
-            t1 = 1; t2 = t;
+            // Phase 0: animate from 0 to 1
+            this.blocks[0].setT(t);
+            this.blocks[1].setT(t);
+            this.blocks[2].setT(t);
         } else {
-            t1 = 1; t2 = 1; t3 = t;
+            // Phase 1: animate from 1 to 0 (reverse)
+            this.blocks[0].setT(1 - t);
+            this.blocks[1].setT(1 - t);
+            this.blocks[2].setT(1 - t);
         }
-        
-        this.blocks[0].setT(t1);
-        this.blocks[1].setT(t2);
-        this.blocks[2].setT(t3);
     }
 
     cleanup() {

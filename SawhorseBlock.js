@@ -28,7 +28,10 @@ export class SawhorseBlock {
     this.mesh.position.set(...this.position);
     
     // Fix the systematic rotation issue - rotate 90 degrees around X-axis
-    this.mesh.rotation.x = - Math.PI / 2;
+    // Only apply rotation if this block has no parent (is a root block)
+    if (!params.parent) {
+      this.mesh.rotation.x = - Math.PI / 2;
+    }
     
     this.mesh.userData.block = this;
     this.arrow = null;

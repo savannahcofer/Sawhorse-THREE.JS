@@ -71,41 +71,128 @@ ground.rotation.x = -Math.PI / 2;
 ground.position.y = 0;
 scene.add(ground);
 
+// Global ground plane reference and state
+let groundPlane = ground;
+let groundPlaneVisible = true;
+
 // Initialize demo manager
 const demoManager = new DemoManager(scene);
 
 // Load initial demo (three-block chain)
 demoManager.loadDemo('three-chain');
 
-// --- Animation loop ---
+// --- Animation control variables ---
 let t = 0;
 let animPhase = 0;
+let isPlaying = true; // Start with animation playing
+let isDraggingSlider = false;
+let lastTime = 0;
 
-function animate() {
+// --- Animation loop ---
+function animate(currentTime) {
     requestAnimationFrame(animate);
     
-    controls.update(); // Add this line
-    demoManager.animate(t, animPhase);
+    controls.update();
     
-    t += 0.01;
-    if (t > 1) {
-        t = 0;
-        animPhase = (animPhase + 1) % 3;
+    // Update animation only if playing and not dragging slider
+    if (isPlaying && !isDraggingSlider) {
+        const deltaTime = currentTime - lastTime;
+        t += deltaTime * 0.001; // Convert to seconds and scale
+        
+        if (t > 1) {
+            t = 0;
+            animPhase = (animPhase + 1) % 2; // Changed from 3 to 2 phases
+        }
+        
+        lastTime = currentTime;
     }
     
+    // Update slider position (only if not being dragged)
+    if (!isDraggingSlider) {
+        const sliderValue = Math.round((animPhase * 100 + t * 100) / 2); // Changed from 3 to 2
+        document.getElementById('animation-slider').value = sliderValue;
+    }
+    
+    // Update info display
+    document.getElementById('phase-info').textContent = `Phase: ${animPhase}`;
+    document.getElementById('time-info').textContent = `Time: ${t.toFixed(2)}`;
+    
+    demoManager.animate(t, animPhase);
     renderer.render(scene, camera);
 }
-animate();
+
+// Start animation loop
+animate(0);
 
 // --- Event listeners ---
 window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
-    controls.update(); // Add this line
+    controls.update();
 });
 
 // Demo selector event listener
 document.getElementById('demo-selector').addEventListener('change', (event) => {
     demoManager.loadDemo(event.target.value);
+});
+
+// Ground plane toggle event listener
+document.getElementById('ground-toggle').addEventListener('click', () => {
+    groundPlaneVisible = !groundPlaneVisible;
+    groundPlane.visible = groundPlaneVisible;
+    
+    const button = document.getElementById('ground-toggle');
+    if (groundPlaneVisible) {
+        button.textContent = 'Ground Plane: ON';
+        button.classList.add('active');
+    } else {
+        button.textContent = 'Ground Plane: OFF';
+        button.classList.remove('active');
+    }
+});
+
+// Play/Pause button event listener
+document.getElementById('play-pause').addEventListener('click', () => {
+    isPlaying = !isPlaying;
+    const button = document.getElementById('play-pause');
+    
+    if (isPlaying) {
+        button.textContent = '⏸ Pause';
+        button.classList.add('active');
+        lastTime = performance.now();
+    } else {
+        button.textContent = '▶ Play';
+        button.classList.remove('active');
+    }
+});
+
+// Animation slider event listeners
+const slider = document.getElementById('animation-slider');
+
+slider.addEventListener('mousedown', () => {
+    isDraggingSlider = true;
+});
+
+slider.addEventListener('mouseup', () => {
+    isDraggingSlider = false;
+});
+
+slider.addEventListener('input', (event) => {
+    const value = parseInt(event.target.value);
+    const totalProgress = value / 100;
+    
+    // Calculate phase and time from total progress
+    animPhase = Math.floor(totalProgress * 2); // Changed from 3 to 2
+    t = (totalProgress * 2 - animPhase);
+    
+    // Ensure t stays within [0, 1] and phase within [0, 2]
+    if (t >= 1) {
+        t = 0;
+        animPhase = (animPhase + 1) % 2;
+    }
+    
+    // Update info display
+    document.getElementById('phase-info').textContent = `Phase: ${animPhase}`;
+    document.getElementById('time-info').textContent = `Time: ${t.toFixed(2)}`;
 });

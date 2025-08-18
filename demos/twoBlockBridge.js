@@ -38,9 +38,16 @@ export class TwoBlockBridgeDemo {
     }
 
     animate(t, animPhase) {
-        // Synchronized folding animation
-        this.blocks[0].setT(t);
-        this.blocks[1].setT(t);
+        // Two-phase animation: phase 0 (0→1), phase 1 (1→0)
+        if (animPhase === 0) {
+            // Phase 0: animate from 0 to 1
+            this.blocks[0].setT(t);
+            this.blocks[1].setT(t);
+        } else {
+            // Phase 1: animate from 1 to 0 (reverse)
+            this.blocks[0].setT(1 - t);
+            this.blocks[1].setT(1 - t);
+        }
     }
 
     cleanup() {

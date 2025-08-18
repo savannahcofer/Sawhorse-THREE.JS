@@ -25,8 +25,14 @@ export class SingleBlockDemo {
     }
 
     animate(t, animPhase) {
-        // Simple continuous folding animation
-        this.block.setT(t);
+        // Two-phase animation: phase 0 (0→1), phase 1 (1→0)
+        if (animPhase === 0) {
+            // Phase 0: animate from 0 to 1
+            this.block.setT(t);
+        } else {
+            // Phase 1: animate from 1 to 0 (reverse)
+            this.block.setT(1 - t);
+        }
     }
 
     cleanup() {
