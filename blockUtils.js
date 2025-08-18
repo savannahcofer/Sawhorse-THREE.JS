@@ -33,15 +33,15 @@ export function makeBlockVector(t, h1=0.2, h2=0.2, h3=0.7, h4=0.7, d=0) {
   const a6 = [-1,  1, -1+2*t*hh2];
   const a7 = [ 1, -1, -1+2*t*hh3];
   const a8 = [-1, -1, -1+2*t*hh4];
-  const b1 = [1-Math.abs(Math.sqrt((2*t*hh1)*(-1+t) - (h1**2)*(t**2))), 1-h1, 0];
-  const b2 = [-1+Math.abs(Math.sqrt((2*t*hh2)*(-1+t) - (h2**2)*(t**2))), 1-h2, 0];
-  const b3 = [1-Math.abs(Math.sqrt((2*t*hh3)*(-1+t) - (h3**2)*(t**2))), -1+h3, 0];
-  const b4 = [-1+Math.abs(Math.sqrt((2*t*hh4)*(-1+t) - (h4**2)*(t**2))), -1+h4, 0];
-  const c1 = [1, (1-h1)+Math.sqrt(h1**2*(1-t**2) - 2*t*hh1*(1-t)), 0];
-  const c2 = [-1, (1-h2)+Math.sqrt(h2**2*(1-t**2) - 2*t*hh2*(1-t)), 0];
-  const c3 = [1, (-1+h3)-Math.sqrt(h3**2*(1-t**2) - 2*t*hh3*(1-t)), 0];
-  const c4 = [-1, (-1+h4)-Math.sqrt(h4**2*(1-t**2) - 2*t*hh4*(1-t)), 0];
-  return [a1,a2,a3,a4,a5,a6,a7,a8,c1,c2,c3,c4,b1,b2,b3,b4];
+  const c1 = [1-Math.abs(Math.sqrt((2*t*hh1)*(-1+t) - (h1**2)*(t**2))), 1-h1, 0];
+  const c2 = [-1+Math.abs(Math.sqrt((2*t*hh2)*(-1+t) - (h2**2)*(t**2))), 1-h2, 0];
+  const c3 = [1-Math.abs(Math.sqrt((2*t*hh3)*(-1+t) - (h3**2)*(t**2))), -1+h3, 0];
+  const c4 = [-1+Math.abs(Math.sqrt((2*t*hh4)*(-1+t) - (h4**2)*(t**2))), -1+h4, 0];
+  const b1 = [1, (1-h1)+Math.sqrt(h1**2*(1-t**2) - 2*t*hh1*(1-t)), 0];
+  const b2 = [-1, (1-h2)+Math.sqrt(h2**2*(1-t**2) - 2*t*hh2*(1-t)), 0];
+  const b3 = [1, (-1+h3)-Math.sqrt(h3**2*(1-t**2) - 2*t*hh3*(1-t)), 0];
+  const b4 = [-1, (-1+h4)-Math.sqrt(h4**2*(1-t**2) - 2*t*hh4*(1-t)), 0];
+  return [a1,a2,a3,a4,a5,a6,a7,a8,b1,b2,b3,b4,c1,c2,c3,c4];
 }
 
 export function translateVertices(vertices, x, y, z) {
