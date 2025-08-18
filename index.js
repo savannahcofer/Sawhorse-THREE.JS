@@ -1,5 +1,6 @@
 // index.js - Main entry point for Sawhorse Simulation with multiple demos
 import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { SingleBlockDemo } from './demos/singleBlock.js';
 import { TwoBlockBridgeDemo } from './demos/twoBlockBridge.js';
 import { ThreeBlockChainDemo } from './demos/threeBlockChain.js';
@@ -47,6 +48,15 @@ const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
 
+// Add OrbitControls setup here
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.05;
+controls.screenSpacePanning = false;
+controls.minDistance = 1;
+controls.maxDistance = 50;
+controls.maxPolarAngle = Math.PI;
+
 const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
 scene.add(ambientLight);
 const dirLight = new THREE.DirectionalLight(0xffffff, 0.7);
@@ -74,6 +84,7 @@ let animPhase = 0;
 function animate() {
     requestAnimationFrame(animate);
     
+    controls.update(); // Add this line
     demoManager.animate(t, animPhase);
     
     t += 0.01;
@@ -91,6 +102,7 @@ window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
+    controls.update(); // Add this line
 });
 
 // Demo selector event listener

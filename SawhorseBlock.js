@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { makeBlockVector, translateVertices, getTopCentroid, getTopNormal, createBlockWireframe, createArrow, ADJ } from './blockUtils.js';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 export class SawhorseBlock {
   constructor(params) {
