@@ -16,6 +16,10 @@ export class SawhorseBlock {
     this.vertices = makeBlockVector(this.t, this.h1, this.h2, this.h3, this.h4);
     this.mesh = createBlockWireframe(this.vertices, this.color);
     this.mesh.position.set(...this.position);
+    
+    // Fix the systematic rotation issue - rotate 90 degrees around X-axis
+    this.mesh.rotation.x = - Math.PI / 2;
+    
     this.mesh.userData.block = this;
     this.arrow = null;
   }
