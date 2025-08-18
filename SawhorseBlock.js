@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { makeBlockVector, translateVertices, getTopCentroid, getTopNormal, createBlockWireframe, createArrow, ADJ } from './blockUtils.js';
+import { makeBlockVector, translateVertices, getTopCentroid, getTopNormal, createBlockWireframe, createBlockFaces, createArrow, ADJ } from './blockUtils.js';
 
 export class SawhorseBlock {
   constructor(params) {
@@ -10,11 +10,21 @@ export class SawhorseBlock {
     this.color = params.color ?? 0x3366ff;
     this.position = params.position ?? [0,0,0];
     this.t = params.t ?? 0;
+    this.opacity = params.opacity ?? 0.5; // Add opacity parameter
     this.children = [];
     this.parent = null;
     this.arrow = null;
     this.vertices = makeBlockVector(this.t, this.h1, this.h2, this.h3, this.h4);
-    this.mesh = createBlockWireframe(this.vertices, this.color);
+    
+    // Create both wireframe and faces
+    this.wireframe = createBlockWireframe(this.vertices, this.color);
+    this.faces = createBlockFaces(this.vertices, this.color, this.opacity);
+    
+    // Group them together
+    this.mesh = new THREE.Group();
+    this.mesh.add(this.wireframe);
+    this.mesh.add(this.faces);
+    
     this.mesh.position.set(...this.position);
     
     // Fix the systematic rotation issue - rotate 90 degrees around X-axis
@@ -50,6 +60,8 @@ export class SawhorseBlock {
     this.vertices = makeBlockVector(this.t, this.h1, this.h2, this.h3, this.h4);
     let verts = this.vertices;
     if (!this.parent) verts = translateVertices(verts, ...this.position);
+    
+    // Update wireframe
     const points = [];
     for (let i=0; i<16; ++i) {
       for (let j=i+1; j<16; ++j) {
@@ -59,7 +71,13 @@ export class SawhorseBlock {
         }
       }
     }
-    this.mesh.geometry.setFromPoints(points);
+    this.wireframe.geometry.setFromPoints(points);
+    
+    // Update faces
+    this.mesh.remove(this.faces);
+    this.faces = createBlockFaces(verts, this.color, this.opacity);
+    this.mesh.add(this.faces);
+    
     if (this.arrow) this.mesh.remove(this.arrow);
     const cent = getTopCentroid(verts);
     const norm = getTopNormal(verts);

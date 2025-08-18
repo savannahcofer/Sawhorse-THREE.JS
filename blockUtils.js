@@ -86,4 +86,73 @@ export function createBlockWireframe(vertices, color=0x3366ff) {
 export function createArrow(origin, dir, color) {
   const arrow = new THREE.ArrowHelper(new THREE.Vector3(...dir).normalize(), new THREE.Vector3(...origin), 1.5, color, 0.3, 0.2);
   return arrow;
+}
+
+export function createBlockFaces(vertices, color=0x3366ff, opacity=0.5) {
+  // Define the faces based on the adjacency matrix and vertex indices
+  // These face definitions are based on the MATLAB code patterns I found
+  const faces = [
+    // Front face (vertices 1,3,15,13)
+    [0, 2, 14, 12],
+    [4, 6, 14, 12],
+    [4, 8, 12],
+    [0, 8, 12],
+    [2, 10, 14],
+    [6, 10, 14],
+    // Back face (vertices 2,4,16,14)
+    [1, 3, 15, 13],
+    [5, 7, 15, 13],
+    [5, 9, 13],
+    [1, 9, 13],
+    [3, 11, 15],
+    [7, 11, 15],
+    // Top face (vertices 1,2,4,3)
+    [0, 1, 3, 2],
+    // Bottom face (vertices 5,6,8,7)
+    [4, 5, 7, 6],
+    // Right face (vertices 5,6,10,9)
+    [4, 5, 9, 8],
+    [0, 1, 9, 8],
+    // Left face (vertices 7,8,12,11)
+    [6, 7, 11, 10],
+    [2, 3, 11, 10]
+  ];
+
+  const geometry = new THREE.BufferGeometry();
+  const positions = [];
+  const indices = [];
+
+  // Create vertices and indices for all faces
+  let vertexIndex = 0;
+  faces.forEach(face => {
+    if (face.length === 3) {
+      // Triangle
+      face.forEach(vertexIdx => {
+        positions.push(...vertices[vertexIdx]);
+      });
+      indices.push(vertexIndex, vertexIndex + 1, vertexIndex + 2);
+      vertexIndex += 3;
+    } else if (face.length === 4) {
+      // Quad - triangulate into two triangles
+      face.forEach(vertexIdx => {
+        positions.push(...vertices[vertexIdx]);
+      });
+      indices.push(vertexIndex, vertexIndex + 1, vertexIndex + 2);
+      indices.push(vertexIndex, vertexIndex + 2, vertexIndex + 3);
+      vertexIndex += 4;
+    }
+  });
+
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+
+  const material = new THREE.MeshBasicMaterial({
+    color: color,
+    transparent: true,
+    opacity: opacity,
+    side: THREE.DoubleSide
+  });
+
+  return new THREE.Mesh(geometry, material);
 } 
