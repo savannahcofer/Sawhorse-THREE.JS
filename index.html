@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sawhorse Three Block Animation</title>
+    <style>
+        body { 
+            margin: 0; 
+            overflow: hidden; 
+            font-family: Arial, sans-serif;
+        }
+        canvas { 
+            display: block; 
+        }
+        #ui-container {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        #demo-selector {
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+        }
+        #demo-selector:hover {
+            border-color: #999;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+<!-- Load Three.js ES6 module from CDN -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.153.0/build/three.module.js"
+  }
+}
+</script>
+
+<!-- UI Container -->
+<div id="ui-container">
+    <label for="demo-selector">Select Demo:</label>
+    <select id="demo-selector">
+        <option value="single">Single Block</option>
+        <option value="two-bridge">Two Block Bridge</option>
+        <option value="three-chain" selected>Three Block Chain</option>
+    </select>
+</div>
+
+<!-- Load your animation code -->
+<script type="module" src="./index.js"></script>
+</body>
+</html>
