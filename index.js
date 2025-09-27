@@ -84,7 +84,7 @@ demoManager.loadDemo('three-chain');
 // --- Animation control variables ---
 let t = 0;
 let animPhase = 0;
-let isPlaying = true; // Start with animation playing
+let isPlaying = false; // Start with animation not playing
 let isDraggingSlider = false;
 let lastTime = 0;
 

@@ -58,6 +58,16 @@ export function getTopCentroid(vertices) {
   return [x/4, y/4, z/4];
 }
 
+export function getBottomCentroid(vertices) {
+  let x=0, y=0, z=0;
+  for (let i=4; i<8; ++i) { // Bottom face vertices are indices 4-7
+    x += vertices[i][0];
+    y += vertices[i][1];
+    z += vertices[i][2];
+  }
+  return [x/4, y/4, z/4];
+}
+
 export function getTopNormal(vertices) {
   const v1 = vertices[0], v2 = vertices[1], v3 = vertices[2];
   const a = [v2[0]-v1[0], v2[1]-v1[1], v2[2]-v1[2]];

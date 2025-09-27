@@ -12,9 +12,15 @@ export class ThreeBlockChainDemo {
 
     setup() {
         // Create three connected blocks in a chain
-        const block1 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.7, h4:0.7, color:0x3366ff, position:[0,0,1] });
-        const block2 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.7, h4:0.7, color:0xff3333, position:[0,0,2] });
-        const block3 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.7, h4:0.7, color:0x33cc33, position:[0,0,2] });
+        // Create three connected blocks in a chain
+        const block1 = new SawhorseBlock({
+            h1:0.2, h2:0.2, h3:0.7, h4:0.7,
+            color:0x3366ff,
+            position:[0,0,1],
+            anchored: true  // the first (blue) block gets anchored to the ground plane
+        });
+        const block2 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.7, h4:0.7, color:0xff3333, position:[0,0,3] });
+        const block3 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.7, h4:0.7, color:0x33cc33, position:[0,0,5] });
 
         block1.addChild(block2);
         block2.addChild(block3);
