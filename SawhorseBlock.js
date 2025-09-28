@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { makeBlockVector, translateVertices, getTopCentroid, getTopNormal, createBlockWireframe, createBlockFaces, createArrow, ADJ, getBottomCentroid } from './blockUtils.js';
+import { makeBlockVector, getTopCentroid, getTopNormal, createBlockWireframe, createBlockFaces, createArrow, ADJ, getBottomCentroid } from './blockUtils.js';
 
 export class SawhorseBlock {
   constructor(params) {
@@ -28,11 +28,14 @@ export class SawhorseBlock {
     this.mesh.add(this.faces);
     
     this.mesh.position.set(...this.position);
-    
-    // Fix the systematic rotation issue - rotate 90 degrees around X-axis
-    // Only apply rotation if this block has no parent (is a root block)
+
+    // Root orientation:
+    // anchored root: no fixed rotation (we align the bottom face to ground dynamically)
+    // non-anchored root: fix systematic rotation by -90° around X
     if (!params.parent) {
-      this.mesh.rotation.x = - Math.PI / 2;
+      if (this.anchored) {
+        this.mesh.rotation.set(0, 0, 0);
+      }
     }
     
     this.mesh.userData.block = this;
@@ -79,14 +82,34 @@ export class SawhorseBlock {
   updateGeometry() {
     this.vertices = makeBlockVector(this.t, this.h1, this.h2, this.h3, this.h4);
     let verts = this.vertices;
-    if (!this.parent) verts = translateVertices(verts, ...this.position);
-    
-    // For anchored blocks, calculate the proper position before creating geometry
-    if (this.anchored && !this.parent) {
-      const bottomCentroid = getBottomCentroid(verts);
-      const yOffset = this.groundLevel - bottomCentroid[1];
-      // Adjust the translated vertices to account for anchoring
-      verts = translateVertices(this.vertices, this.position[0], this.position[1] + yOffset, this.position[2]);
+
+    // Root transform: keep geometry in local space; adjust rotation+position for anchoring
+    if (!this.parent) {
+      if (this.anchored) {
+        // 1) Align bottom face plane normal to +Y
+        const v4 = new THREE.Vector3(...verts[4]);
+        const v5 = new THREE.Vector3(...verts[5]);
+        const v6 = new THREE.Vector3(...verts[6]);
+        const a = v5.clone().sub(v4);
+        const b = v6.clone().sub(v4);
+        const n = a.clone().cross(b);
+        if (n.lengthSq() < 1e-12) n.set(0, 1, 0); // fallback if degenerate
+        n.normalize();
+        const up = new THREE.Vector3(0, 1, 0);
+        const qAlign = new THREE.Quaternion().setFromUnitVectors(n, up);
+        this.mesh.quaternion.copy(qAlign);
+
+        // 2) Place the bottom face on the ground plane
+        const bc = getBottomCentroid(verts);
+        const bcRot = new THREE.Vector3(bc[0], bc[1], bc[2]).applyQuaternion(qAlign);
+        this.mesh.position.set(
+            this.position[0],
+            this.position[1] + (this.groundLevel - bcRot.y),
+            this.position[2]
+        );
+      } else {
+        this.mesh.position.set(this.position[0], this.position[1], this.position[2]);
+      }
     }
     
     // Update wireframe

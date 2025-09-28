@@ -18,7 +18,8 @@ export class TwoBlockBridgeDemo {
             h3: 0.6, 
             h4: 0.6, 
             color: 0xff6600, 
-            position: [-1.5, 0, 1] 
+            position: [-1.5, 0, 1],
+            anchored: true
         });
         
         const block2 = new SawhorseBlock({ 
@@ -27,7 +28,8 @@ export class TwoBlockBridgeDemo {
             h3: 0.6, 
             h4: 0.6, 
             color: 0x0066ff, 
-            position: [1.5, 0, 1] 
+            position: [1.5, 0, 1],
+            anchored: true
         });
 
         // Connect the blocks
