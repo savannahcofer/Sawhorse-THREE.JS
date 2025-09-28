@@ -134,7 +134,74 @@ export class SawhorseBlock {
     const norm = getTopNormal(verts);
     this.arrow = createArrow(cent, norm, 0xff0000);
     this.mesh.add(this.arrow);
-    
+
+    // If this block has a parent, align this block's bottom face to the parent's top face
+    if (this.parent) {
+      const parentVerts = this.parent.vertices;
+      const childVerts = verts;
+
+      // Build orthonormal frame on parent's top face using vertices 0 (a1), 1 (a2), 3 (a4)
+      const p0 = new THREE.Vector3(...parentVerts[0]);
+      const p1 = new THREE.Vector3(...parentVerts[1]);
+      const p3 = new THREE.Vector3(...parentVerts[3]);
+      const pU = p1.clone().sub(p0);
+      const pVraw = p3.clone().sub(p0);
+      let pW = pU.clone().cross(pVraw);
+      if (pU.lengthSq() < 1e-12 || pVraw.lengthSq() < 1e-12 || pW.lengthSq() < 1e-12) {
+        // Degenerate case, skip alignment
+      } else {
+        pU.normalize();
+        pW.normalize();
+        const pV = pW.clone().cross(pU).normalize();
+        const parentBasis = new THREE.Matrix4().makeBasis(pU, pV, pW);
+        const qParent = new THREE.Quaternion().setFromRotationMatrix(parentBasis);
+
+        // Build orthonormal frame on child's bottom face using vertices 4 (a5), 5 (a6), 7 (a8)
+        const c4 = new THREE.Vector3(...childVerts[4]);
+        const c5 = new THREE.Vector3(...childVerts[5]);
+        const c7 = new THREE.Vector3(...childVerts[7]);
+        const cU = c5.clone().sub(c4);
+        const cVraw = c7.clone().sub(c4);
+        let cW = cU.clone().cross(cVraw);
+        if (cU.lengthSq() >= 1e-12 && cVraw.lengthSq() >= 1e-12 && cW.lengthSq() >= 1e-12) {
+          // Flip bottom normal so it faces the parent's top normal direction
+          cU.normalize();
+          cW.normalize().multiplyScalar(-1);
+          const cV = cW.clone().cross(cU).normalize();
+          const childBasis = new THREE.Matrix4().makeBasis(cU, cV, cW);
+          const qChild = new THREE.Quaternion().setFromRotationMatrix(childBasis);
+
+          // Rotation that maps child's bottom face frame to parent's top face frame
+          const qMap = qParent.clone().multiply(qChild.clone().invert());
+
+          // Position: map child's bottom centroid to parent's top centroid in parent local space
+          const parentTopC = getTopCentroid(parentVerts);
+          const childBottomC = getBottomCentroid(childVerts);
+          const childBottomCVec = new THREE.Vector3(childBottomC[0], childBottomC[1], childBottomC[2]).applyQuaternion(qMap);
+          const targetPos = new THREE.Vector3(parentTopC[0], parentTopC[1], parentTopC[2]).sub(childBottomCVec);
+
+          // Ensure the child extends away from the parent (not upside down)
+          const childTopC = getTopCentroid(childVerts);
+          const childTopCVec = new THREE.Vector3(childTopC[0], childTopC[1], childTopC[2]).applyQuaternion(qMap);
+          const heightVec = childTopCVec.clone().sub(childBottomCVec); // in parent local frame
+
+          if (heightVec.dot(pW) < 0) {
+            // Flip 180° around an in-plane axis to place the child above the parent
+            // Rotating around pU (an edge direction in the contact plane) inverts the normal direction
+            const qFlip = new THREE.Quaternion().setFromAxisAngle(pU, Math.PI);
+            const qMap2 = qFlip.clone().multiply(qMap);
+            const childBottomCVec2 = new THREE.Vector3(childBottomC[0], childBottomC[1], childBottomC[2]).applyQuaternion(qMap2);
+            const targetPos2 = new THREE.Vector3(parentTopC[0], parentTopC[1], parentTopC[2]).sub(childBottomCVec2);
+            this.mesh.quaternion.copy(qMap2);
+            this.mesh.position.copy(targetPos2);
+          } else {
+            this.mesh.quaternion.copy(qMap);
+            this.mesh.position.copy(targetPos);
+          }
+        }
+      }
+    }
+    // finally update each of the children blocks by calling this exact funciton
     this.children.forEach(child => child.updateGeometry());
   }
 } 
