@@ -15,26 +15,26 @@ export class TwoBlockBridgeDemo {
         const block1 = new SawhorseBlock({ 
             h1: 0.4, 
             h2: 0.4, 
-            h3: 0.6, 
-            h4: 0.6, 
+            h3: 0.7,
+            h4: 0.7,
             color: 0xff6600, 
-            position: [-1.5, 0, 1],
+            position: [0, 0, 1],
             anchored: true
         });
         
         const block2 = new SawhorseBlock({ 
-            h1: 0.4, 
-            h2: 0.4, 
-            h3: 0.6, 
-            h4: 0.6, 
+            h1: 0.7,
+            h2: 0.7,
+            h3: 0.4,
+            h4: 0.4,
             color: 0x0066ff, 
-            position: [1.5, 0, 1],
+            position: [0, 0, -1],
             anchored: true
         });
 
         // Connect the blocks
-        block1.addChild(block2);
         block1.addToScene(this.scene);
+        block2.addToScene(this.scene);
 
         this.blocks = [block1, block2];
     }
