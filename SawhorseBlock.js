@@ -1,5 +1,15 @@
 import * as THREE from 'three';
-import { makeBlockVector, getTopCentroid, getTopNormal, createBlockWireframe, createBlockFaces, createArrow, ADJ, getBottomCentroid } from './blockUtils.js';
+import {
+  makeBlockVector,
+  getTopCentroid,
+  getTopNormal,
+  createBlockWireframe,
+  createBlockFaces,
+  createArrow,
+  ADJ,
+  getBottomCentroid,
+  makeAntiBlockVector
+} from './blockUtils.js';
 
 export class SawhorseBlock {
   constructor(params) {
@@ -13,10 +23,17 @@ export class SawhorseBlock {
     this.opacity = params.opacity ?? 0.5; // Add opacity parameter
     this.anchored = params.anchored ?? false;
     this.groundLevel = params.groundLevel ?? 0; // Y-coordinate of ground plane
+    this.antiblock = params.antiblock ?? true; // choose anti-block by default to preserve current visuals
+    this.minZ = params.minZ ?? 0.5;
     this.children = [];
     this.parent = null;
     this.arrow = null;
-    this.vertices = makeBlockVector(this.t, this.h1, this.h2, this.h3, this.h4);
+    // Initialize geometry based on selected block type
+    if (this.antiblock) {
+      this.vertices = makeAntiBlockVector(this.t, this.h1, this.h2, this.h3, this.h4, 0, this.minZ);
+    } else {
+      this.vertices = makeBlockVector(this.t, this.h1, this.h2, this.h3, this.h4, 0);
+    }
     
     // Create both wireframe and faces
     this.wireframe = createBlockWireframe(this.vertices, this.color);
@@ -80,7 +97,12 @@ export class SawhorseBlock {
 
   // this is the function that applies the transformation to all the block
   updateGeometry() {
-    this.vertices = makeBlockVector(this.t, this.h1, this.h2, this.h3, this.h4);
+    // Recompute vertices based on selected block type
+    if (this.antiblock) {
+      this.vertices = makeAntiBlockVector(this.t, this.h1, this.h2, this.h3, this.h4, 0, this.minZ);
+    } else {
+      this.vertices = makeBlockVector(this.t, this.h1, this.h2, this.h3, this.h4, 0);
+    }
     let verts = this.vertices;
 
     // Root transform: keep geometry in local space; adjust rotation+position for anchoring

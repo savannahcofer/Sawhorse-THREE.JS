@@ -2,11 +2,13 @@
 // Shows two blocks connected to form a bridge-like structure
 
 import { SawhorseBlock } from '../SawhorseBlock.js';
+import { createBridge } from '../createBridge.js';
 
 export class TwoBlockBridgeDemo {
     constructor(scene) {
         this.scene = scene;
         this.blocks = [];
+        this.bridge = null;
         this.setup();
     }
 
@@ -37,6 +39,18 @@ export class TwoBlockBridgeDemo {
         block2.addToScene(this.scene);
 
         this.blocks = [block1, block2];
+
+        // Create a bridge between the top-face edges that face each other
+        // Top face vertex indices are [0,1,2,3]; choose the edge along y=+1 → [0,1] on both blocks
+        const topEdge = [0, 1];
+        this.bridge = createBridge(block1, topEdge, block2, topEdge, {
+            color: 0x22aa88,
+            opacity: 0.6,
+            tol: 1e-4,
+            allowCoincidence: true,
+            samples: 31
+        });
+        this.scene.add(this.bridge.mesh);
     }
 
     animate(t, animPhase) {
@@ -50,6 +64,8 @@ export class TwoBlockBridgeDemo {
             this.blocks[0].setT(1 - t);
             this.blocks[1].setT(1 - t);
         }
+
+        if (this.bridge) this.bridge.update();
     }
 
     cleanup() {
@@ -59,5 +75,10 @@ export class TwoBlockBridgeDemo {
             }
         });
         this.blocks = [];
+        if (this.bridge) {
+            this.scene.remove(this.bridge.mesh);
+            this.bridge.dispose();
+            this.bridge = null;
+        }
     }
 } 
