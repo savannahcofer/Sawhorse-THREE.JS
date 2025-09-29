@@ -13,20 +13,22 @@ export class LoungeChairDemo {
     setup() {
         // Create Row 3 (Center, Maximum Displacement)
         const row3block1 = new SawhorseBlock({h1:0.7, h2:0.7, h3:0.7, h4:0.7,  color:0x3366ff, position:[0,0,0],
-            anchored: false  // the first (blue) block gets anchored to the ground plane
-        });
+            anchored: true});   // the first (blue) block gets anchored to the ground plane
         const row3block2 = new SawhorseBlock({ h1:0.7, h2:0.7, h3:0.7, h4:0.7, color:0x3366ff, position:[0,0,0] });
         const row3block3 = new SawhorseBlock({ h1:0.7, h2:0.7, h3:0.7, h4:0.7, color:0x3366ff, position:[0,0,0] });
         const row3block4 = new SawhorseBlock({ h1:0.7, h2:0.7, h3:0.7, h4:0.7, color:0x3366ff, position:[0,0,0] });
+        const row3block5 = new SawhorseBlock({h1:0.7, h2:0.7, h3:0.7, h4:0.7,  color:0x3366ff, position:[-2,0,1],
+            anchored: true});  // the first (blue) block gets anchored to the ground plane
+        const row3block6 = new SawhorseBlock({ h1:0.7, h2:0.7, h3:0.7, h4:0.7, color:0x3366ff, position:[0,0,2] });
+        const row3block7 = new SawhorseBlock({ h1:0.7, h2:0.7, h3:0.7, h4:0.7, color:0x3366ff, position:[0,0,2] });
+        const row3block8 = new SawhorseBlock({ h1:0.7, h2:0.7, h3:0.7, h4:0.7, color:0x3366ff, position:[0,0,2] });
+        const row3block9 = new SawhorseBlock({h1:0.7, h2:0.7, h3:0.7, h4:0.7,  color:0x3366ff, position:[2,0,1],
+            anchored: true});  // the first (blue) block gets anchored to the ground plane
+        const row3block10 = new SawhorseBlock({ h1:0.7, h2:0.7, h3:0.7, h4:0.7, color:0x3366ff, position:[0,0,2] });
+        const row3block11 = new SawhorseBlock({ h1:0.7, h2:0.7, h3:0.7, h4:0.7, color:0x3366ff, position:[0,0,2] });
+        const row3block12 = new SawhorseBlock({ h1:0.7, h2:0.7, h3:0.7, h4:0.7, color:0x3366ff, position:[0,0,2] });
 
-        const row3block5 = new SawhorseBlock({h1:0.7, h2:0.7, h3:0.7, h4:0.7,  color:0x3366ff, position:[0,0,0],
-            anchored: false  // the first (blue) block gets anchored to the ground plane
-        });
-        const row3block6 = new SawhorseBlock({ h1:0.7, h2:0.7, h3:0.7, h4:0.7, color:0x3366ff, position:[0,0,0] });
-        const row3block7 = new SawhorseBlock({ h1:0.7, h2:0.7, h3:0.7, h4:0.7, color:0x3366ff, position:[0,0,0] });
-        const row3block8 = new SawhorseBlock({ h1:0.7, h2:0.7, h3:0.7, h4:0.7, color:0x3366ff, position:[0,0,0] });
-
-
+        // Row 3 stack on top of block 1, 5, and 9
         row3block1.addChild(row3block2);
         row3block2.addChild(row3block3);
         row3block3.addChild(row3block4);
@@ -36,8 +38,14 @@ export class LoungeChairDemo {
         row3block6.addChild(row3block7);
         row3block7.addChild(row3block8);
         row3block5.addToScene(this.scene);
+
+        row3block9.addChild(row3block10);
+        row3block10.addChild(row3block11);
+        row3block11.addChild(row3block12);
+        row3block9.addToScene(this.scene);
         this.blocks = [row3block1, row3block2, row3block3, row3block4,
-                       row3block5, row3block6, row3block7, row3block8];
+                       row3block5, row3block6, row3block7, row3block8,
+                       row3block9, row3block10, row3block11, row3block12];
     }
 
     animate(t, animPhase) {
