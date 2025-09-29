@@ -71,6 +71,61 @@ export function createBridge(block1, edge1, block2, edge2, options = {}) {
     return p.clone().add(q).multiplyScalar(0.5);
   }
 
+  // Sample across t in [0,1] to determine the maximum connector lengths
+  function computeMaxLengths(block1, edge1, block2, edge2, pairing, samples) {
+    const origT1 = block1.t;
+    const origT2 = block2.t;
+
+    let maxA1 = 0; // geometryA: a0 -> midA
+    let maxA2 = 0; // geometryA: a1 -> midB
+    let maxB1 = 0; // geometryB: bx0 -> midA
+    let maxB2 = 0; // geometryB: bx1 -> midB
+
+    for (let i = 0; i < samples; i++) {
+      const tt = i / Math.max(1, (samples - 1));
+      block1.setT(tt);
+      block2.setT(tt);
+
+      const points = computeBridgeQuadPoints(block1, edge1, block2, edge2, pairing);
+      const a0 = points[0];
+      const bx0 = points[1];
+      const bx1 = points[2];
+      const a1 = points[3];
+
+      const midA = midpoint(a0, bx0);
+      const midB = midpoint(bx1, a1);
+
+      const dA1 = a0.distanceTo(midA);
+      const dA2 = a1.distanceTo(midB);
+      const dB1 = bx0.distanceTo(midA);
+      const dB2 = bx1.distanceTo(midB);
+
+      if (dA1 > maxA1) maxA1 = dA1;
+      if (dA2 > maxA2) maxA2 = dA2;
+      if (dB1 > maxB1) maxB1 = dB1;
+      if (dB2 > maxB2) maxB2 = dB2;
+    }
+
+    // Restore original t
+    block1.setT(origT1);
+    block2.setT(origT2);
+
+    return {
+      geometryA: { maxLength1: maxA1, maxLength2: maxA2 },
+      geometryB: { maxLength1: maxB1, maxLength2: maxB2 }
+    };
+  }
+
+  // Compute downward deflection needed so that distance(p, mid\_deflected) == targetLen
+  function deflectMidpointDown(mid, refPoint, targetLen) {
+    const currentDist = mid.distanceTo(refPoint);
+    if (targetLen <= currentDist) return mid.clone();
+    const dz = Math.sqrt(Math.max(0, targetLen * targetLen - currentDist * currentDist));
+    const m = mid.clone();
+    m.z -= dz; // global Z-up, so deflect downwards
+    return m;
+  }
+
   function writeSurfacesFromQuad(points, pairing) {
     // points ordered by computeBridgeQuadPoints: [a0, bx0, bx1, a1]
     const a0 = points[0];
@@ -79,8 +134,16 @@ export function createBridge(block1, edge1, block2, edge2, options = {}) {
     const a1 = points[3];
 
     // new edges are (a0, bx0) and (bx1, a1)
-    const midA = midpoint(a0, bx0);
-    const midB = midpoint(bx1, a1);
+    const midAFlat = midpoint(a0, bx0);
+    const midBFlat = midpoint(bx1, a1);
+
+    // Determine targets per spec (take max across the two corresponding connectors)
+    const targetA = Math.max(maxLengths.geometryA.maxLength1, maxLengths.geometryB.maxLength1);
+    const targetB = Math.max(maxLengths.geometryA.maxLength2, maxLengths.geometryB.maxLength2);
+
+    // Deflect crease points downward to preserve max connector lengths
+    const midA = deflectMidpointDown(midAFlat, a0, targetA);
+    const midB = deflectMidpointDown(midBFlat, a1, targetB);
 
     // Surface near block1 edge: [a0, midA, midB, a1]
     const posA = geometryA.getAttribute('position');
@@ -115,8 +178,9 @@ export function createBridge(block1, edge1, block2, edge2, options = {}) {
     const r = isQuadPlanarAtCurrentT(block1, edge1, block2, edge2, meta.pairing, { tol, allowCoincidence });
     const points = computeBridgeQuadPoints(block1, edge1, block2, edge2, meta.pairing);
     writeSurfacesFromQuad(points, meta.pairing);
-    group.visible = r.planar || (allowCoincidence && r.coincident);
-    creaseLine.visible = group.visible;
+    // Always render the split surfaces; the original flatness pertains to the single-quad bridge
+    group.visible = true;
+    creaseLine.visible = true;
   }
 
   function dispose() {
@@ -128,6 +192,10 @@ export function createBridge(block1, edge1, block2, edge2, options = {}) {
   }
 
   // Initialize once with current state
+  // Precompute maximum connector lengths across the folding range
+  const maxLengths = computeMaxLengths(block1, edge1, block2, edge2, meta.pairing, samples);
+  meta.maxLengths = maxLengths;
+
   const initialPoints = computeBridgeQuadPoints(block1, edge1, block2, edge2, meta.pairing);
   writeSurfacesFromQuad(initialPoints, meta.pairing);
   group.visible = flatResult.isPlanar; // start visible only if globally planar; update() can relax per-frame
