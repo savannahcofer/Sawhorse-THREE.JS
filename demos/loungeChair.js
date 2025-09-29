@@ -3,13 +3,54 @@
 
 import { SawhorseBlock } from '../SawhorseBlock.js';
 import { createBridge } from '../createBridge.js';
+import { getWorldVertex } from '../bridgeUtils.js';
 
 export class LoungeChairDemo {
     constructor(scene) {
         this.scene = scene;
         this.blocks = [];
-        this.bridge = null;
+        this.bridge12 = null;
+        this.bridge23 = null;
+        this.bridge34 = null;
+        this.bridge45 = null;
+        this.bridge56 = null;
         this.setup();
+    }
+
+    // Choose the pair of top edges that face each other between two blocks
+    // Returns a tuple: [edgeForA, edgeForB]
+    chooseFacingTopEdges(blockA, blockB) {
+        // Candidate top edges defined by vertex index pairs
+        const topEdges = [ [0,1], [2,3], [0,2], [1,3] ];
+        
+        // Compute world midpoints for each candidate edge on both blocks
+        const edgeMid = (block, edge) => {
+            const [i, j] = edge;
+            const p0 = getWorldVertex(block, i);
+            const p1 = getWorldVertex(block, j);
+            return p0.clone().add(p1).multiplyScalar(0.5);
+        };
+
+        let bestPair = [[0,1],[2,3]];
+        let bestScore = Infinity;
+        
+        for (const eA of topEdges) {
+            const mA = edgeMid(blockA, eA);
+            for (const eB of topEdges) {
+                const mB = edgeMid(blockB, eB);
+                // Prefer pairs whose midpoints are closest in XY and reasonably close in Z
+                const dx = mA.x - mB.x;
+                const dy = mA.y - mB.y;
+                const dz = mA.z - mB.z;
+                const planarDist2 = dx*dx + dy*dy;
+                const score = planarDist2 + 0.1 * dz*dz; // downweight Z diff a bit
+                if (score < bestScore) {
+                    bestScore = score;
+                    bestPair = [eA, eB];
+                }
+            }
+        }
+        return bestPair;
     }
 
     setup() {
@@ -126,19 +167,27 @@ export class LoungeChairDemo {
                        row5block1, row5block2,  row5block3, row5block4,
                        row6block1, row6block2,  row6block3, row6block4];
 
-        // Create a bridge between row1block4 and row2block4 on their top edges facing each other
+        // Making the bridges!
         // Top face vertex indices are [0,1,2,3]; we want the edge that faces the other block
-        // For blocks positioned at different Y coordinates, we use the edge along the Y direction
-        const frontEdge = [0, 1]; // Edge along Y+ direction on top face
-        const backEdge = [2, 3];  // Edge along Y- direction on top face
-        this.bridge = createBridge(row1block4, frontEdge, row2block4, backEdge, {
-            color: 0x22aa88,
-            opacity: 0.6,
-            tol: 1e-4,
-            allowCoincidence: true,
-            samples: 31
-        });
-        this.scene.add(this.bridge.mesh);
+        // For blocks positioned at different Y coordinates, we need to select the correct edges
+        // Since blocks are arranged along Y-axis, we want edges that face each other
+        // Dynamically choose facing top edges for each consecutive pair
+        const [e12A, e12B] = this.chooseFacingTopEdges(row1block4, row2block4);
+        const [e23A, e23B] = this.chooseFacingTopEdges(row2block4, row3block4);
+        const [e34A, e34B] = this.chooseFacingTopEdges(row3block4, row4block4);
+        const [e45A, e45B] = this.chooseFacingTopEdges(row4block4, row5block4);
+        const [e56A, e56B] = this.chooseFacingTopEdges(row5block4, row6block4);
+
+        this.bridge12 = createBridge(row1block4, e12A, row2block4, e12B, {color: 0x3366ff});
+        this.bridge23 = createBridge(row2block4, e23A, row3block4, e23B, {color: 0x3366ff});
+        this.bridge34 = createBridge(row3block4, e34A, row4block4, e34B, {color: 0x3366ff});
+        this.bridge45 = createBridge(row4block4, e45A, row5block4, e45B, {color: 0x3366ff});
+        this.bridge56 = createBridge(row5block4, e56A, row6block4, e56B, {color: 0x3366ff});
+        this.scene.add(this.bridge12.mesh);
+        this.scene.add(this.bridge23.mesh);
+        this.scene.add(this.bridge34.mesh);
+        this.scene.add(this.bridge45.mesh);
+        this.scene.add(this.bridge56.mesh);
     }
 
     animate(t, animPhase) {
@@ -150,10 +199,12 @@ export class LoungeChairDemo {
             }
         });
 
-        // Update the bridge
-        if (this.bridge) {
-            this.bridge.update();
-        }
+        // Update all bridges
+        if (this.bridge12) this.bridge12.update();
+        if (this.bridge23) this.bridge23.update();
+        if (this.bridge34) this.bridge34.update();
+        if (this.bridge45) this.bridge45.update();
+        if (this.bridge56) this.bridge56.update();
     }
 
     cleanup() {
@@ -165,11 +216,31 @@ export class LoungeChairDemo {
         });
         this.blocks = [];
         
-        // Clean up bridge
-        if (this.bridge) {
-            this.scene.remove(this.bridge.mesh);
-            this.bridge.dispose();
-            this.bridge = null;
+        // Clean up all bridges
+        if (this.bridge12) {
+            this.scene.remove(this.bridge12.mesh);
+            this.bridge12.dispose();
+            this.bridge12 = null;
+        }
+        if (this.bridge23) {
+            this.scene.remove(this.bridge23.mesh);
+            this.bridge23.dispose();
+            this.bridge23 = null;
+        }
+        if (this.bridge34) {
+            this.scene.remove(this.bridge34.mesh);
+            this.bridge34.dispose();
+            this.bridge34 = null;
+        }
+        if (this.bridge45) {
+            this.scene.remove(this.bridge45.mesh);
+            this.bridge45.dispose();
+            this.bridge45 = null;
+        }
+        if (this.bridge56) {
+            this.scene.remove(this.bridge56.mesh);
+            this.bridge56.dispose();
+            this.bridge56 = null;
         }
     }
 } 
