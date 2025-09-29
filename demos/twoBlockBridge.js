@@ -20,7 +20,7 @@ export class TwoBlockBridgeDemo {
             h3: 0.7,
             h4: 0.7,
             color: 0xff6600, 
-            position: [0, 0, 1],
+            position: [0, -1, 0],
             anchored: true
         });
         
@@ -30,7 +30,7 @@ export class TwoBlockBridgeDemo {
             h3: 0.4,
             h4: 0.4,
             color: 0x0066ff, 
-            position: [0, 0, -1],
+            position: [0, 1, 0],
             anchored: true
         });
 

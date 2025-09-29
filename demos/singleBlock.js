@@ -18,7 +18,7 @@ export class SingleBlockDemo {
             h3: 0.8, 
             h4: 0.8, 
             color: 0x9933ff, 
-            position: [0, 0, 1.5],
+            position: [0, 0, 0],
             anchored: true
         });
         

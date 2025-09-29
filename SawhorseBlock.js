@@ -22,7 +22,7 @@ export class SawhorseBlock {
     this.t = params.t ?? 0;
     this.opacity = params.opacity ?? 0.5; // Add opacity parameter
     this.anchored = params.anchored ?? false;
-    this.groundLevel = params.groundLevel ?? 0; // Y-coordinate of ground plane
+    this.groundLevel = params.groundLevel ?? 0; // Z-coordinate of ground plane (Z-up)
     this.antiblock = params.antiblock ?? false; // default to block (not antiblock)
     this.minZ = params.minZ ?? 0.5;
     this.children = [];
@@ -46,9 +46,9 @@ export class SawhorseBlock {
     
     this.mesh.position.set(...this.position);
 
-    // Root orientation:
+    // Root orientation (Z-up):
     // anchored root: no fixed rotation (we align the bottom face to ground dynamically)
-    // non-anchored root: fix systematic rotation by -90° around X
+    // non-anchored root: no default rotation in Z-up
     if (!params.parent) {
       if (this.anchored) {
         this.mesh.rotation.set(0, 0, 0);
@@ -81,18 +81,18 @@ export class SawhorseBlock {
     this.updateGeometry();
   }
 
-  // this is for anchoring the parent block to the ground plane
+  // this is for anchoring the parent block to the ground plane (Z-up)
   anchorToGround(translatedVertices) {
     if (!this.anchored) return;
 
     // Get bottom face centroid from the translated vertices
     const bottomCentroid = getBottomCentroid(translatedVertices);
 
-    // Calculate the Y offset needed to place bottom face on ground
-    const yOffset = this.groundLevel - bottomCentroid[1];
+    // Calculate the Z offset needed to place bottom face on ground (Z-up)
+    const zOffset = this.groundLevel - bottomCentroid[2];
 
     // Apply the offset to the mesh position
-    this.mesh.position.y = this.position[1] + yOffset;
+    this.mesh.position.z = this.position[2] + zOffset;
   }
 
   // this is the function that applies the transformation to all the block
@@ -105,31 +105,31 @@ export class SawhorseBlock {
     }
     let verts = this.vertices;
 
-    // Root transform: keep geometry in local space; adjust rotation+position for anchoring
+    // Root transform (Z-up): keep geometry in local space; adjust rotation+position for anchoring
     if (!this.parent) {
       if (this.anchored) {
-        // 1) Align bottom face plane normal to +Y
+        // 1) Align bottom face plane normal to +Z
         const v4 = new THREE.Vector3(...verts[4]);
         const v5 = new THREE.Vector3(...verts[5]);
         const v6 = new THREE.Vector3(...verts[6]);
         const a = v5.clone().sub(v4);
         const b = v6.clone().sub(v4);
         const n = a.clone().cross(b);
-        if (n.lengthSq() < 1e-12) n.set(0, 1, 0); // fallback if degenerate
+        if (n.lengthSq() < 1e-12) n.set(0, 0, 1); // fallback if degenerate
         n.normalize();
-        const up = new THREE.Vector3(0, 1, 0);
+        const up = new THREE.Vector3(0, 0, 1);
         const qAlign = new THREE.Quaternion().setFromUnitVectors(n, up);
         this.mesh.quaternion.copy(qAlign);
 
-        // 2) Place the bottom face on the ground plane
+        // 2) Place the bottom face on the ground plane (z = groundLevel)
         const bc = getBottomCentroid(verts);
         const bcRot = new THREE.Vector3(bc[0], bc[1], bc[2]).applyQuaternion(qAlign);
-        // Keep the bottom centroid fixed in world XZ while aligning Y to ground
-        // World bottom-centroid = mesh.position + bcRot → set mesh.position.xz to cancel bcRot.xz
+        // Keep the bottom centroid fixed in world XY while aligning Z to ground
+        // World bottom-centroid = mesh.position + bcRot → set mesh.position.xy to cancel bcRot.xy
         this.mesh.position.set(
             this.position[0] - bcRot.x,
-            this.position[1] + (this.groundLevel - bcRot.y),
-            this.position[2] - bcRot.z
+            this.position[1] - bcRot.y,
+            this.position[2] + (this.groundLevel - bcRot.z)
         );
       } else {
         this.mesh.position.set(this.position[0], this.position[1], this.position[2]);
@@ -164,7 +164,7 @@ export class SawhorseBlock {
       const parentVerts = this.parent.vertices;
       const childVerts = verts;
 
-      // Build orthonormal frame on parent's top face using vertices 0 (a1), 1 (a2), 3 (a4)
+      // Build orthonormal frame on parent's top face using vertices 0 (a1), 1 (a2), 3 (a4) (Z-up)
       const p0 = new THREE.Vector3(...parentVerts[0]);
       const p1 = new THREE.Vector3(...parentVerts[1]);
       const p3 = new THREE.Vector3(...parentVerts[3]);
@@ -180,7 +180,7 @@ export class SawhorseBlock {
         const parentBasis = new THREE.Matrix4().makeBasis(pU, pV, pW);
         const qParent = new THREE.Quaternion().setFromRotationMatrix(parentBasis);
 
-        // Build orthonormal frame on child's bottom face using vertices 4 (a5), 5 (a6), 7 (a8)
+        // Build orthonormal frame on child's bottom face using vertices 4 (a5), 5 (a6), 7 (a8) (Z-up)
         const c4 = new THREE.Vector3(...childVerts[4]);
         const c5 = new THREE.Vector3(...childVerts[5]);
         const c7 = new THREE.Vector3(...childVerts[7]);
@@ -188,7 +188,7 @@ export class SawhorseBlock {
         const cVraw = c7.clone().sub(c4);
         let cW = cU.clone().cross(cVraw);
         if (cU.lengthSq() >= 1e-12 && cVraw.lengthSq() >= 1e-12 && cW.lengthSq() >= 1e-12) {
-          // Flip bottom normal so it faces the parent's top normal direction
+          // Flip bottom normal so it faces the parent's top normal direction (Z-up)
           cU.normalize();
           cW.normalize().multiplyScalar(-1);
           const cV = cW.clone().cross(cU).normalize();

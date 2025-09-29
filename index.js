@@ -42,9 +42,13 @@ class DemoManager {
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xf0f0f0);
 
+// Use Z-up globally
+THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
+
 const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+camera.up.set(0, 0, 1);
 camera.position.set(8, 8, 10);
-camera.lookAt(0, 0, 3);
+camera.lookAt(0, 0, 0);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -65,12 +69,12 @@ const dirLight = new THREE.DirectionalLight(0xffffff, 0.7);
 dirLight.position.set(10, 10, 10);
 scene.add(dirLight);
 
-// Ground plane
+// Ground plane (XY plane at z=0)
 const groundGeo = new THREE.PlaneGeometry(8, 8);
 const groundMat = new THREE.MeshPhongMaterial({ color: 0xb0b0b0, side: THREE.DoubleSide });
 const ground = new THREE.Mesh(groundGeo, groundMat);
-ground.rotation.x = -Math.PI / 2;
-ground.position.y = 0;
+ground.rotation.set(0, 0, 0);
+ground.position.set(0, 0, 0);
 scene.add(ground);
 
 // Global ground plane reference and state
