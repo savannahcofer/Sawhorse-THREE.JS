@@ -114,7 +114,7 @@ export class LoungeChairDemo {
         // Hard-code opposing edges for each adjacent pair: north [0,1] to south [2,3]
         const eA = [0, 1], eB = [2, 3];
 
-        this.bridgeManager = new BridgeManager(this.scene, { color: 0x3366ff, debug: true });
+        this.bridgeManager = new BridgeManager(this.scene, { color: 0x3366ff, debug: false });
         const pairs = [
             { block1: row1block1, edge1: eA, block2: row2block1, edge2: eB }, // row 1 to row 2
             { block1: row1block2, edge1: eA, block2: row2block2, edge2: eB },
