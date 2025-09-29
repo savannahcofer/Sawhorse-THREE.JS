@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { SingleBlockDemo } from './demos/singleBlock.js';
 import { TwoBlockBridgeDemo } from './demos/twoBlockBridge.js';
 import { ThreeBlockChainDemo } from './demos/threeBlockChain.js';
+import { LoungeChairDemo } from './demos/loungeChair.js';
 
 // Demo manager class
 class DemoManager {
@@ -13,7 +14,8 @@ class DemoManager {
         this.demos = {
             'single': SingleBlockDemo,
             'two-bridge': TwoBlockBridgeDemo,
-            'three-chain': ThreeBlockChainDemo
+            'three-chain': ThreeBlockChainDemo,
+            'lounge-chair': LoungeChairDemo
         };
     }
 
@@ -79,7 +81,7 @@ let groundPlaneVisible = true;
 const demoManager = new DemoManager(scene);
 
 // Load initial demo (three-block chain)
-demoManager.loadDemo('three-chain');
+demoManager.loadDemo('lounge-chair');
 
 // --- Animation control variables ---
 let t = 0;

@@ -20,7 +20,7 @@ export const ADJ = [
   [0,0,0,1,0,0,0,1,0,0,0,1,0,1,0,0]
 ];
 
-export function makeBlockVector(t, h1=0.2, h2=0.2, h3=0.7, h4=0.7, d=0) {
+export function makeBlockVector(t, h1, h2, h3, h4, d=0) {
   const hh1 = 1 - Math.sqrt(1 - h1**2);
   const hh2 = 1 - Math.sqrt(1 - h2**2);
   const hh3 = 1 - Math.sqrt(1 - h3**2);
@@ -44,7 +44,7 @@ export function makeBlockVector(t, h1=0.2, h2=0.2, h3=0.7, h4=0.7, d=0) {
   return [a1,a2,a3,a4,a5,a6,a7,a8,b1,b2,b3,b4,c1,c2,c3,c4];
 }
 
-export function makeAntiBlockVector(t, h1=0.2, h2=0.2, h3=0.7, h4=0.7, d=0, minZ = 0.5) {
+export function makeAntiBlockVector(t, h1, h2, h3, h4, d=0, minZ) {
   const maxZ1 = Math.sqrt((minZ)**2 + h1**2);
   const maxZ2 = Math.sqrt((minZ)**2 + h2**2);
   const maxZ3 = Math.sqrt((minZ)**2 + h3**2);

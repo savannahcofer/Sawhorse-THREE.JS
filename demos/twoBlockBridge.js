@@ -42,8 +42,9 @@ export class TwoBlockBridgeDemo {
 
         // Create a bridge between the top-face edges that face each other
         // Top face vertex indices are [0,1,2,3]; choose the edge along y=+1 → [0,1] on both blocks
-        const topEdge = [0, 1];
-        this.bridge = createBridge(block1, topEdge, block2, topEdge, {
+        const frontEdge = [0, 1];
+        const backEdge = [2, 3];
+        this.bridge = createBridge(block1, frontEdge, block2, backEdge, {
             color: 0x22aa88,
             opacity: 0.6,
             tol: 1e-4,

@@ -23,7 +23,7 @@ export class SawhorseBlock {
     this.opacity = params.opacity ?? 0.5; // Add opacity parameter
     this.anchored = params.anchored ?? false;
     this.groundLevel = params.groundLevel ?? 0; // Y-coordinate of ground plane
-    this.antiblock = params.antiblock ?? true; // choose anti-block by default to preserve current visuals
+    this.antiblock = params.antiblock ?? false; // default to block (not antiblock)
     this.minZ = params.minZ ?? 0.5;
     this.children = [];
     this.parent = null;
@@ -124,10 +124,12 @@ export class SawhorseBlock {
         // 2) Place the bottom face on the ground plane
         const bc = getBottomCentroid(verts);
         const bcRot = new THREE.Vector3(bc[0], bc[1], bc[2]).applyQuaternion(qAlign);
+        // Keep the bottom centroid fixed in world XZ while aligning Y to ground
+        // World bottom-centroid = mesh.position + bcRot → set mesh.position.xz to cancel bcRot.xz
         this.mesh.position.set(
-            this.position[0],
+            this.position[0] - bcRot.x,
             this.position[1] + (this.groundLevel - bcRot.y),
-            this.position[2]
+            this.position[2] - bcRot.z
         );
       } else {
         this.mesh.position.set(this.position[0], this.position[1], this.position[2]);
