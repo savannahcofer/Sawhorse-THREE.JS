@@ -22,18 +22,6 @@ export class LoungeChairDemo {
         const row1block3 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.66, h4:0.66, color:0x3366ff, position:[0,0,0] });
         const row1block4 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.8, h4:0.8, color:0x3366ff, position:[0,0,0],
             antiblock: true, minZ: 0.5});
-        const row1block5 = new SawhorseBlock({h1:0.66, h2:0.66, h3:0.66, h4:0.66,  color:0x3366ff, position:[-2,0,0],
-            anchored: true});  // the first (blue) block gets anchored to the ground plane
-        const row1block6 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.66, h4:0.66, color:0x3366ff, position:[0,0,0] });
-        const row1block7 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.66, h4:0.66, color:0x3366ff, position:[0,0,0] });
-        const row1block8 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.8, h4:0.8, color:0x3366ff, position:[0,0,0],
-            antiblock: true, minZ: 0.5});
-        const row1block9 = new SawhorseBlock({h1:0.66, h2:0.66, h3:0.66, h4:0.66,  color:0x3366ff, position:[2,0,0],
-            anchored: true});  // the first (blue) block gets anchored to the ground plane
-        const row1block10 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.66, h4:0.66, color:0x3366ff, position:[0,0,0] });
-        const row1block11 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.66, h4:0.66, color:0x3366ff, position:[0,0,0] });
-        const row1block12 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.8, h4:0.8, color:0x3366ff, position:[0,0,0],
-            antiblock: true, minZ: 0.5});
 
         const row2block1 = new SawhorseBlock({ h1:0.35, h2:0.35, h3:0.66, h4:0.66, color:0x3366ff, position:[0,2,0],
             antiblock: true, minZ: 0.5, anchored: true});
@@ -85,14 +73,6 @@ export class LoungeChairDemo {
         row1block2.addChild(row1block3);
         row1block3.addChild(row1block4);
         row1block1.addToScene(this.scene);
-        row1block5.addChild(row1block6); // stack on block 5
-        row1block6.addChild(row1block7);
-        row1block7.addChild(row1block8);
-        row1block5.addToScene(this.scene); // stack on block 9
-        row1block9.addChild(row1block10);
-        row1block10.addChild(row1block11);
-        row1block11.addChild(row1block12);
-        row1block9.addToScene(this.scene);
 
         row2block1.addChild(row2block2); // stack on block 1
         row2block2.addChild(row2block3);
@@ -120,8 +100,6 @@ export class LoungeChairDemo {
         row6block1.addToScene(this.scene);
 
         this.blocks = [row1block1, row1block2, row1block3, row1block4,
-                       row1block5, row1block6, row1block7, row1block8,
-                       row1block9, row1block10, row1block11, row1block12,
                        row2block1, row2block2,  row2block3, row2block4,
                        row3block1, row3block2,  row3block3, row3block4,
                        row4block1, row4block2,  row4block3, row4block4,
@@ -138,11 +116,25 @@ export class LoungeChairDemo {
 
         this.bridgeManager = new BridgeManager(this.scene, { color: 0x3366ff });
         const pairs = [
-            { block1: row1block1, edge1: eA, block2: row2block1, edge2: eB },
+            { block1: row1block1, edge1: eA, block2: row2block1, edge2: eB }, // row 1 to row 2
+            { block1: row1block2, edge1: eA, block2: row2block2, edge2: eB },
+            { block1: row1block3, edge1: eA, block2: row2block3, edge2: eB },
             { block1: row1block4, edge1: eA, block2: row2block4, edge2: eB },
+            { block1: row2block1, edge1: eA, block2: row3block1, edge2: eB }, // row 2 to row 3
+            { block1: row2block2, edge1: eA, block2: row3block2, edge2: eB },
+            { block1: row2block3, edge1: eA, block2: row3block3, edge2: eB },
             { block1: row2block4, edge1: eA, block2: row3block4, edge2: eB },
+            { block1: row3block1, edge1: eA, block2: row4block1, edge2: eB }, // row 3 to row 4
+            { block1: row3block2, edge1: eA, block2: row4block2, edge2: eB },
+            { block1: row3block3, edge1: eA, block2: row4block3, edge2: eB },
             { block1: row3block4, edge1: eA, block2: row4block4, edge2: eB },
+            { block1: row4block1, edge1: eA, block2: row5block1, edge2: eB }, // row 4 to row 5
+            { block1: row4block2, edge1: eA, block2: row5block2, edge2: eB },
+            { block1: row4block3, edge1: eA, block2: row5block3, edge2: eB },
             { block1: row4block4, edge1: eA, block2: row5block4, edge2: eB },
+            { block1: row5block1, edge1: eA, block2: row6block1, edge2: eB }, // row 5 to row 6
+            { block1: row5block2, edge1: eA, block2: row6block2, edge2: eB },
+            { block1: row5block3, edge1: eA, block2: row6block3, edge2: eB },
             { block1: row5block4, edge1: eA, block2: row6block4, edge2: eB }
         ];
         this.bridges = this.bridgeManager.addMany(pairs);
