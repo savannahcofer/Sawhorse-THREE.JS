@@ -11,41 +11,73 @@ export class LoungeChairDemo {
     }
 
     setup() {
-        // Create Row 3 (Center, Maximum Displacement)
-        const row3block1 = new SawhorseBlock({h1:0.7, h2:0.7, h3:0.7, h4:0.7,  color:0x3366ff, position:[0,0,0],
+        // Create Row 1 (Center, Maximum Displacement)
+        const row1block1 = new SawhorseBlock({h1:0.66, h2:0.66, h3:0.66, h4:0.66,  color:0x3366ff, position:[0,0,0],
             anchored: true});   // the first (blue) block gets anchored to the ground plane
-        const row3block2 = new SawhorseBlock({ h1:0.7, h2:0.7, h3:0.7, h4:0.7, color:0x3366ff, position:[0,0,0] });
-        const row3block3 = new SawhorseBlock({ h1:0.7, h2:0.7, h3:0.7, h4:0.7, color:0x3366ff, position:[0,0,0] });
-        const row3block4 = new SawhorseBlock({ h1:0.7, h2:0.7, h3:0.7, h4:0.7, color:0x3366ff, position:[0,0,0] });
-        const row3block5 = new SawhorseBlock({h1:0.7, h2:0.7, h3:0.7, h4:0.7,  color:0x3366ff, position:[-2,0,0],
+        const row1block2 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.66, h4:0.66, color:0x3366ff, position:[0,0,0] });
+        const row1block3 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.66, h4:0.66, color:0x3366ff, position:[0,0,0] });
+        const row1block4 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.8, h4:0.8, color:0x3366ff, position:[0,0,0],
+            antiblock: true, minZ: 0.5});
+        const row1block5 = new SawhorseBlock({h1:0.66, h2:0.66, h3:0.66, h4:0.66,  color:0x3366ff, position:[-2,0,0],
             anchored: true});  // the first (blue) block gets anchored to the ground plane
-        const row3block6 = new SawhorseBlock({ h1:0.7, h2:0.7, h3:0.7, h4:0.7, color:0x3366ff, position:[0,0,0] });
-        const row3block7 = new SawhorseBlock({ h1:0.7, h2:0.7, h3:0.7, h4:0.7, color:0x3366ff, position:[0,0,0] });
-        const row3block8 = new SawhorseBlock({ h1:0.7, h2:0.7, h3:0.7, h4:0.7, color:0x3366ff, position:[0,0,0] });
-        const row3block9 = new SawhorseBlock({h1:0.7, h2:0.7, h3:0.7, h4:0.7,  color:0x3366ff, position:[2,0,0],
+        const row1block6 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.66, h4:0.66, color:0x3366ff, position:[0,0,0] });
+        const row1block7 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.66, h4:0.66, color:0x3366ff, position:[0,0,0] });
+        const row1block8 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.8, h4:0.8, color:0x3366ff, position:[0,0,0],
+            antiblock: true, minZ: 0.5});
+        const row1block9 = new SawhorseBlock({h1:0.66, h2:0.66, h3:0.66, h4:0.66,  color:0x3366ff, position:[2,0,0],
             anchored: true});  // the first (blue) block gets anchored to the ground plane
-        const row3block10 = new SawhorseBlock({ h1:0.7, h2:0.7, h3:0.7, h4:0.7, color:0x3366ff, position:[0,0,0] });
-        const row3block11 = new SawhorseBlock({ h1:0.7, h2:0.7, h3:0.7, h4:0.7, color:0x3366ff, position:[0,0,0] });
-        const row3block12 = new SawhorseBlock({ h1:0.7, h2:0.7, h3:0.7, h4:0.7, color:0x3366ff, position:[0,0,0] });
+        const row1block10 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.66, h4:0.66, color:0x3366ff, position:[0,0,0] });
+        const row1block11 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.66, h4:0.66, color:0x3366ff, position:[0,0,0] });
+        const row1block12 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.8, h4:0.8, color:0x3366ff, position:[0,0,0],
+            antiblock: true, minZ: 0.5});
+
+        const row2block1 = new SawhorseBlock({ h1:0.25, h2:0.25, h3:0.6, h4:0.6, color:0x3366ff, position:[0,2,0],
+            antiblock: true, minZ: 0.5, anchored: true});
+        const row2block2 = new SawhorseBlock({ h1:0.25, h2:0.25, h3:0.6, h4:0.6, color:0x3366ff, position:[0,2,0],
+            antiblock: true, minZ: 0.5});
+        const row2block3 = new SawhorseBlock({ h1:0.25, h2:0.25, h3:0.6, h4:0.6, color:0x3366ff, position:[0,2,0],
+            antiblock: true, minZ: 0.5});
+        const row2block4 = new SawhorseBlock({ h1:0.25, h2:0.25, h3:0.6, h4:0.6, color:0x3366ff, position:[0,2,0],
+            antiblock: true, minZ: 0.5});
+
+        const row3block1 = new SawhorseBlock({ h1:0.1, h2:0.1, h3:0.1, h4:0.1, color:0x3366ff, position:[0,6,0],
+            antiblock: true, minZ: 0.5, anchored: true});
+        const row3block2 = new SawhorseBlock({ h1:0.1, h2:0.1, h3:0.1, h4:0.1, color:0x3366ff, position:[0,6,0],
+            antiblock: true, minZ: 0.5});
+        const row3block3 = new SawhorseBlock({ h1:0.1, h2:0.1, h3:0.1, h4:0.1, color:0x3366ff, position:[0,6,0],
+            antiblock: true, minZ: 0.5});
+        const row3block4 = new SawhorseBlock({ h1:0.1, h2:0.1, h3:0.1, h4:0.1, color:0x3366ff, position:[0,6,0],
+            antiblock: true, minZ: 0.5});
 
         // Row 3 stack on top of block 1, 5, and 9
-        row3block1.addChild(row3block2);
+        row1block1.addChild(row1block2); // stack on block 1
+        row1block2.addChild(row1block3);
+        row1block3.addChild(row1block4);
+        row1block1.addToScene(this.scene);
+        row1block5.addChild(row1block6); // stack on block 5
+        row1block6.addChild(row1block7);
+        row1block7.addChild(row1block8);
+        row1block5.addToScene(this.scene); // stack on block 9
+        row1block9.addChild(row1block10);
+        row1block10.addChild(row1block11);
+        row1block11.addChild(row1block12);
+        row1block9.addToScene(this.scene);
+
+        row2block1.addChild(row2block2); // stack on block 1
+        row2block2.addChild(row2block3);
+        row2block3.addChild(row2block4);
+        row2block1.addToScene(this.scene);
+
+        row3block1.addChild(row3block2); // stack on block 1
         row3block2.addChild(row3block3);
         row3block3.addChild(row3block4);
         row3block1.addToScene(this.scene);
 
-        row3block5.addChild(row3block6);
-        row3block6.addChild(row3block7);
-        row3block7.addChild(row3block8);
-        row3block5.addToScene(this.scene);
-
-        row3block9.addChild(row3block10);
-        row3block10.addChild(row3block11);
-        row3block11.addChild(row3block12);
-        row3block9.addToScene(this.scene);
-        this.blocks = [row3block1, row3block2, row3block3, row3block4,
-                       row3block5, row3block6, row3block7, row3block8,
-                       row3block9, row3block10, row3block11, row3block12];
+        this.blocks = [row1block1, row1block2, row1block3, row1block4,
+                       row1block5, row1block6, row1block7, row1block8,
+                       row1block9, row1block10, row1block11, row1block12,
+                       row2block1, row2block2,  row2block3, row2block4,
+                       row3block1, row3block2,  row3block3, row3block4];
     }
 
     animate(t, animPhase) {
