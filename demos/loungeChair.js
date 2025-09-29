@@ -2,11 +2,13 @@
 // Shows three connected blocks in a chain with sequential animation
 
 import { SawhorseBlock } from '../SawhorseBlock.js';
+import { createBridge } from '../createBridge.js';
 
 export class LoungeChairDemo {
     constructor(scene) {
         this.scene = scene;
         this.blocks = [];
+        this.bridge = null;
         this.setup();
     }
 
@@ -67,6 +69,15 @@ export class LoungeChairDemo {
         const row5block4 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.5, h4:0.5, color:0x3366ff, position:[0,11.25,0],
             antiblock: true, minZ: 0.5});
 
+        const row6block1 = new SawhorseBlock({ h1:0.8, h2:0.8, h3:0.66, h4:0.66, color:0x3366ff, position:[0,13.25,0],
+            antiblock: true, minZ: 0.5, anchored: true});
+        const row6block2 = new SawhorseBlock({ h1:0.8, h2:0.8, h3:0.66, h4:0.66, color:0x3366ff, position:[0,13.25,0],
+            antiblock: true, minZ: 0.5});
+        const row6block3 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.66, h4:0.66, color:0x3366ff, position:[0,13.25,0],
+            antiblock: true, minZ: 0.5});
+        const row6block4 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.66, h4:0.66, color:0x3366ff, position:[0,13.25,0],
+            antiblock: true, minZ: 0.5});
+
         // Row 3 stack on top of block 1, 5, and 9
         row1block1.addChild(row1block2); // stack on block 1
         row1block2.addChild(row1block3);
@@ -101,13 +112,33 @@ export class LoungeChairDemo {
         row5block3.addChild(row5block4);
         row5block1.addToScene(this.scene);
 
+        row6block1.addChild(row6block2); // stack on block 1
+        row6block2.addChild(row6block3);
+        row6block3.addChild(row6block4);
+        row6block1.addToScene(this.scene);
+
         this.blocks = [row1block1, row1block2, row1block3, row1block4,
                        row1block5, row1block6, row1block7, row1block8,
                        row1block9, row1block10, row1block11, row1block12,
                        row2block1, row2block2,  row2block3, row2block4,
                        row3block1, row3block2,  row3block3, row3block4,
                        row4block1, row4block2,  row4block3, row4block4,
-                       row5block1, row5block2,  row5block3, row5block4];
+                       row5block1, row5block2,  row5block3, row5block4,
+                       row6block1, row6block2,  row6block3, row6block4];
+
+        // Create a bridge between row1block4 and row2block4 on their top edges facing each other
+        // Top face vertex indices are [0,1,2,3]; we want the edge that faces the other block
+        // For blocks positioned at different Y coordinates, we use the edge along the Y direction
+        const frontEdge = [0, 1]; // Edge along Y+ direction on top face
+        const backEdge = [2, 3];  // Edge along Y- direction on top face
+        this.bridge = createBridge(row1block4, frontEdge, row2block4, backEdge, {
+            color: 0x22aa88,
+            opacity: 0.6,
+            tol: 1e-4,
+            allowCoincidence: true,
+            samples: 31
+        });
+        this.scene.add(this.bridge.mesh);
     }
 
     animate(t, animPhase) {
@@ -118,6 +149,11 @@ export class LoungeChairDemo {
                 block.setT(value);
             }
         });
+
+        // Update the bridge
+        if (this.bridge) {
+            this.bridge.update();
+        }
     }
 
     cleanup() {
@@ -128,5 +164,12 @@ export class LoungeChairDemo {
             }
         });
         this.blocks = [];
+        
+        // Clean up bridge
+        if (this.bridge) {
+            this.scene.remove(this.bridge.mesh);
+            this.bridge.dispose();
+            this.bridge = null;
+        }
     }
 } 
