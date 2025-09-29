@@ -49,22 +49,22 @@ export class LoungeChairDemo {
         const row3block4 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.2, h4:0.2, color:0x3366ff, position:[0,6,0],
             antiblock: true, minZ: 0.5});
 
-        const row4block1 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.35, h4:0.35, color:0x3366ff, position:[0,10,0],
+        const row4block1 = new SawhorseBlock({ h1:0.5, h2:0.5, h3:0.28, h4:0.28, color:0x3366ff, position:[0,9.25,0],
             antiblock: true, minZ: 0.5, anchored: true});
-        const row4block2 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.35, h4:0.35, color:0x3366ff, position:[0,10,0],
+        const row4block2 = new SawhorseBlock({ h1:0.5, h2:0.5, h3:0.28, h4:0.28, color:0x3366ff, position:[0,9.25,0],
             antiblock: true, minZ: 0.5});
-        const row4block3 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.35, h4:0.35, color:0x3366ff, position:[0,10,0],
+        const row4block3 = new SawhorseBlock({ h1:0.5, h2:0.5, h3:0.28, h4:0.28, color:0x3366ff, position:[0,9.25,0],
             antiblock: true, minZ: 0.5});
-        const row4block4 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.35, h4:0.35, color:0x3366ff, position:[0,10,0],
+        const row4block4 = new SawhorseBlock({ h1:0.5, h2:0.5, h3:0.28, h4:0.28, color:0x3366ff, position:[0,9.25,0],
             antiblock: true, minZ: 0.5});
 
-        const row5block1 = new SawhorseBlock({ h1:0.5, h2:0.5, h3:0.5, h4:0.5, color:0x3366ff, position:[0,12,0],
+        const row5block1 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.5, h4:0.5, color:0x3366ff, position:[0,11.25,0],
             antiblock: true, minZ: 0.5, anchored: true});
-        const row5block2 = new SawhorseBlock({ h1:0.5, h2:0.5, h3:0.5, h4:0.5, color:0x3366ff, position:[0,12,0],
+        const row5block2 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.5, h4:0.5, color:0x3366ff, position:[0,11.25,0],
             antiblock: true, minZ: 0.5});
-        const row5block3 = new SawhorseBlock({ h1:0.5, h2:0.5, h3:0.5, h4:0.5, color:0x3366ff, position:[0,12,0],
+        const row5block3 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.5, h4:0.5, color:0x3366ff, position:[0,11.25,0],
             antiblock: true, minZ: 0.5});
-        const row5block4 = new SawhorseBlock({ h1:0.5, h2:0.5, h3:0.5, h4:0.5, color:0x3366ff, position:[0,12,0],
+        const row5block4 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.5, h4:0.5, color:0x3366ff, position:[0,11.25,0],
             antiblock: true, minZ: 0.5});
 
         // Row 3 stack on top of block 1, 5, and 9
