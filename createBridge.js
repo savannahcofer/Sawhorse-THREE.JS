@@ -16,6 +16,7 @@ export function createBridge(block1, edge1, block2, edge2, options = {}) {
   const allowCoincidence = options.allowCoincidence ?? true;
   const samples = options.samples ?? 31;
   const creaseColor = options.creaseColor ?? 0x111111;
+  const debug = options.debug ?? false;
 
   // Determine if a flat bridging quad exists across the whole folding range and which pairing to use
   const flatResult = isBridgeFlatForAllT(
@@ -71,10 +72,114 @@ export function createBridge(block1, edge1, block2, edge2, options = {}) {
     return p.clone().add(q).multiplyScalar(0.5);
   }
 
+  // ---- Debug helpers (overlay lines + text) ----
+  function createTextSprite(initialText) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d');
+    function draw(text) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'rgba(0,0,0,0.65)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '28px monospace';
+      ctx.textBaseline = 'top';
+      const lines = String(text).split('\n');
+      let y = 8;
+      for (const line of lines) {
+        ctx.fillText(line, 8, y);
+        y += 30;
+      }
+    }
+    draw(initialText || '');
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.minFilter = THREE.LinearFilter;
+    const material = new THREE.SpriteMaterial({ map: texture, depthTest: false, depthWrite: false, transparent: true });
+    const sprite = new THREE.Sprite(material);
+    sprite.scale.set(2.2, 1.1, 1);
+    return {
+      sprite,
+      update(text) {
+        draw(text);
+        texture.needsUpdate = true;
+      }
+    };
+  }
+
+  function setLineColor(line, hexColor) {
+    if (line && line.material) {
+      line.material.color.setHex(hexColor);
+    }
+  }
+
+  const debugGroup = new THREE.Group();
+  debugGroup.renderOrder = 4;
+  debugGroup.visible = debug;
+  group.add(debugGroup);
+
+  // Four connector debug lines (using FLAT midpoints before deflection)
+  function makeLine() {
+    const geo = new THREE.BufferGeometry();
+    const pos = new Float32Array(2 * 3);
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const mat = new THREE.LineBasicMaterial({ color: 0x00ff00, depthTest: false });
+    const line = new THREE.Line(geo, mat);
+    line.renderOrder = 4;
+    return { line, pos };
+  }
+
+  const dbgA1 = makeLine(); // a0 -> midAFlat
+  const dbgB1 = makeLine(); // bx0 -> midAFlat
+  const dbgA2 = makeLine(); // a1 -> midBFlat
+  const dbgB2 = makeLine(); // bx1 -> midBFlat
+  debugGroup.add(dbgA1.line);
+  debugGroup.add(dbgB1.line);
+  debugGroup.add(dbgA2.line);
+  debugGroup.add(dbgB2.line);
+
+  const debugText = createTextSprite('');
+  debugGroup.add(debugText.sprite);
+
   // Sample across t in [0,1] to determine the maximum connector lengths
   function computeMaxLengths(block1, edge1, block2, edge2, pairing, samples) {
-    const origT1 = block1.t;
-    const origT2 = block2.t;
+    // Collect full stacks for both blocks so sampling uses a consistent global state
+    function getRoot(b) {
+      let r = b;
+      while (r && r.parent) r = r.parent;
+      return r;
+    }
+    function collectSubtree(root) {
+      const out = [];
+      function dfs(node) {
+        if (!node) return;
+        out.push(node);
+        if (node.children && node.children.length) {
+          for (const c of node.children) dfs(c);
+        }
+      }
+      dfs(root);
+      return out;
+    }
+    function setAllT(nodes, t) {
+      for (const n of nodes) n.t = t;
+    }
+    function updateRoots(roots) {
+      for (const r of roots) r.updateGeometry();
+    }
+
+    const root1 = getRoot(block1);
+    const root2 = getRoot(block2);
+    const roots = root1 === root2 ? [root1] : [root1, root2];
+    const nodesSet = new Set();
+    for (const r of roots) {
+      for (const n of collectSubtree(r)) nodesSet.add(n);
+    }
+    const nodes = Array.from(nodesSet);
+
+    // Save original t for all nodes we will modify
+    const origT = new Map();
+    for (const n of nodes) origT.set(n, n.t);
 
     let maxA1 = 0; // geometryA: a0 -> midA
     let maxA2 = 0; // geometryA: a1 -> midB
@@ -83,8 +188,9 @@ export function createBridge(block1, edge1, block2, edge2, options = {}) {
 
     for (let i = 0; i < samples; i++) {
       const tt = i / Math.max(1, (samples - 1));
-      block1.setT(tt);
-      block2.setT(tt);
+      // Set entire involved stacks to this tt, then update from roots
+      setAllT(nodes, tt);
+      updateRoots(roots);
 
       const points = computeBridgeQuadPoints(block1, edge1, block2, edge2, pairing);
       const a0 = points[0];
@@ -106,9 +212,9 @@ export function createBridge(block1, edge1, block2, edge2, options = {}) {
       if (dB2 > maxB2) maxB2 = dB2;
     }
 
-    // Restore original t
-    block1.setT(origT1);
-    block2.setT(origT2);
+    // Restore original t across both stacks and update
+    for (const n of nodes) n.t = origT.get(n);
+    updateRoots(roots);
 
     return {
       geometryA: { maxLength1: maxA1, maxLength2: maxA2 },
@@ -171,6 +277,51 @@ export function createBridge(block1, edge1, block2, edge2, options = {}) {
     cpos.setXYZ(1, midB.x, midB.y, midB.z);
     cpos.needsUpdate = true;
     creaseGeo.computeBoundingSphere();
+
+    // --- Debug overlay update (live flat connector lengths vs precomputed max) ---
+    if (debugGroup.visible) {
+      const liveA1 = a0.distanceTo(midA);
+      const liveB1 = bx0.distanceTo(midA);
+      const liveA2 = a1.distanceTo(midB);
+      const liveB2 = bx1.distanceTo(midB);
+
+      // Update debug lines' geometry (to deflected midpoints)
+      dbgA1.pos[0] = a0.x; dbgA1.pos[1] = a0.y; dbgA1.pos[2] = a0.z;
+      dbgA1.pos[3] = midA.x; dbgA1.pos[4] = midA.y; dbgA1.pos[5] = midA.z;
+      dbgA1.line.geometry.attributes.position.needsUpdate = true;
+
+      dbgB1.pos[0] = bx0.x; dbgB1.pos[1] = bx0.y; dbgB1.pos[2] = bx0.z;
+      dbgB1.pos[3] = midA.x; dbgB1.pos[4] = midA.y; dbgB1.pos[5] = midA.z;
+      dbgB1.line.geometry.attributes.position.needsUpdate = true;
+
+      dbgA2.pos[0] = a1.x; dbgA2.pos[1] = a1.y; dbgA2.pos[2] = a1.z;
+      dbgA2.pos[3] = midB.x; dbgA2.pos[4] = midB.y; dbgA2.pos[5] = midB.z;
+      dbgA2.line.geometry.attributes.position.needsUpdate = true;
+
+      dbgB2.pos[0] = bx1.x; dbgB2.pos[1] = bx1.y; dbgB2.pos[2] = bx1.z;
+      dbgB2.pos[3] = midB.x; dbgB2.pos[4] = midB.y; dbgB2.pos[5] = midB.z;
+      dbgB2.line.geometry.attributes.position.needsUpdate = true;
+
+      // Thresholding against per-connector precomputed maxima
+      const maxA1 = maxLengths.geometryA.maxLength1;
+      const maxB1 = maxLengths.geometryB.maxLength1;
+      const maxA2 = maxLengths.geometryA.maxLength2;
+      const maxB2 = maxLengths.geometryB.maxLength2;
+
+      setLineColor(dbgA1.line, liveA1 <= maxA1 + 1e-6 ? 0x00aa00 : 0xff0000);
+      setLineColor(dbgB1.line, liveB1 <= maxB1 + 1e-6 ? 0x00aa00 : 0xff0000);
+      setLineColor(dbgA2.line, liveA2 <= maxA2 + 1e-6 ? 0x00aa00 : 0xff0000);
+      setLineColor(dbgB2.line, liveB2 <= maxB2 + 1e-6 ? 0x00aa00 : 0xff0000);
+
+      // Place text near crease midpoint
+      const center = midpoint(midA, midB);
+      debugText.sprite.position.copy(center.clone().add(new THREE.Vector3(0, 0, 0.12)));
+      const txt = `A0-midA: ${liveA1.toFixed(3)} / ${maxA1.toFixed(3)}\n` +
+                  `B0-midA: ${liveB1.toFixed(3)} / ${maxB1.toFixed(3)}\n` +
+                  `A1-midB: ${liveA2.toFixed(3)} / ${maxA2.toFixed(3)}\n` +
+                  `B1-midB: ${liveB2.toFixed(3)} / ${maxB2.toFixed(3)}`;
+      debugText.update(txt);
+    }
   }
 
   function update() {
