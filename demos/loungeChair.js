@@ -144,6 +144,12 @@ export class LoungeChairDemo {
         ];
         manager.addMany(pairs);
 
+        // add bridges on the ground
+        manager.addBridge(row2block1, [4, 5], row3block1, [6, 7],
+            {color: 0x3366ff, opacity: 0.4, debug: false});
+        manager.addBridge(row3block1, [4, 5], row4block1, [6, 7],
+            {color: 0x3366ff, opacity: 0.4, debug: false});
+
         return { blocks, manager };
     }
 
