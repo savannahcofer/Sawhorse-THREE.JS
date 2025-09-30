@@ -20,7 +20,7 @@ export class SawhorseBlock {
     this.color = params.color ?? 0x3366ff;
     this.position = params.position ?? [0,0,0];
     this.t = params.t ?? 0;
-    this.opacity = params.opacity ?? 0.5; // Add opacity parameter
+    this.opacity = params.opacity ?? 0.3; // Add opacity parameter
     this.anchored = params.anchored ?? false;
     this.groundLevel = params.groundLevel ?? 0; // Z-coordinate of ground plane (Z-up)
     this.antiblock = params.antiblock ?? false; // default to block (not antiblock)

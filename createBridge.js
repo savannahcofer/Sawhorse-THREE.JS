@@ -10,12 +10,12 @@ import { computeBridgeQuadPoints, isBridgeFlatForAllT, isQuadPlanarAtCurrentT } 
 // Edge format: [i, j] or { i, j } where i,j are indices into the block's 16-vertex array
 
 export function createBridge(block1, edge1, block2, edge2, options = {}) {
-  const color = options.color ?? 0x22aa88;
-  const opacity = options.opacity ?? 0.6;
+  const color = options.color ?? 0x3366ff;
+  const opacity = options.opacity ?? 0.4;
   const tol = options.tol ?? 1e-4;
   const allowCoincidence = options.allowCoincidence ?? true;
   const samples = options.samples ?? 31;
-  const creaseColor = options.creaseColor ?? 0x111111;
+  const creaseColor = options.creaseColor ?? 0x3366ff;
   const debug = options.debug ?? false;
 
   // Determine if a flat bridging quad exists across the whole folding range and which pairing to use
@@ -60,6 +60,16 @@ export function createBridge(block1, edge1, block2, edge2, options = {}) {
   const creaseLine = new THREE.Line(creaseGeo, creaseMat);
   creaseLine.renderOrder = 3;
   group.add(creaseLine);
+
+  // Edge crease lines along bridge perimeter sides (a0-midA-bx0) and (bx1-midB-a1)
+  const edgeGeo = new THREE.BufferGeometry();
+  // 4 segments * 2 endpoints = 8 vertices
+  const edgePositions = new Float32Array(8 * 3);
+  edgeGeo.setAttribute('position', new THREE.BufferAttribute(edgePositions, 3));
+  const edgeMat = new THREE.LineBasicMaterial({ color: creaseColor, depthTest: false });
+  const edgeLines = new THREE.LineSegments(edgeGeo, edgeMat);
+  edgeLines.renderOrder = 3;
+  group.add(edgeLines);
 
   const meta = {
     pairing: flatResult.isPlanar ? flatResult.pairing : 0,
@@ -278,6 +288,19 @@ export function createBridge(block1, edge1, block2, edge2, options = {}) {
     cpos.needsUpdate = true;
     creaseGeo.computeBoundingSphere();
 
+    // Update edge crease lines on sides: [a0-midA], [midA-bx0], [bx1-midB], [midB-a1]
+    const epos = edgeGeo.getAttribute('position');
+    epos.setXYZ(0, a0.x, a0.y, a0.z);
+    epos.setXYZ(1, midA.x, midA.y, midA.z);
+    epos.setXYZ(2, midA.x, midA.y, midA.z);
+    epos.setXYZ(3, bx0.x, bx0.y, bx0.z);
+    epos.setXYZ(4, bx1.x, bx1.y, bx1.z);
+    epos.setXYZ(5, midB.x, midB.y, midB.z);
+    epos.setXYZ(6, midB.x, midB.y, midB.z);
+    epos.setXYZ(7, a1.x, a1.y, a1.z);
+    epos.needsUpdate = true;
+    edgeGeo.computeBoundingSphere();
+
     // --- Debug overlay update (live flat connector lengths vs precomputed max) ---
     if (debugGroup.visible) {
       const liveA1 = a0.distanceTo(midA);
@@ -332,6 +355,7 @@ export function createBridge(block1, edge1, block2, edge2, options = {}) {
     // Always render the split surfaces; the original flatness pertains to the single-quad bridge
     group.visible = true;
     creaseLine.visible = true;
+    edgeLines.visible = true;
   }
 
   function dispose() {
@@ -340,6 +364,8 @@ export function createBridge(block1, edge1, block2, edge2, options = {}) {
     material.dispose();
     creaseGeo.dispose();
     creaseMat.dispose();
+    edgeGeo.dispose();
+    edgeMat.dispose();
   }
 
   // Initialize once with current state
@@ -351,6 +377,7 @@ export function createBridge(block1, edge1, block2, edge2, options = {}) {
   writeSurfacesFromQuad(initialPoints, meta.pairing);
   group.visible = flatResult.isPlanar; // start visible only if globally planar; update() can relax per-frame
   creaseLine.visible = group.visible;
+  edgeLines.visible = group.visible;
 
   return { mesh: group, update, dispose, meta };
 }
