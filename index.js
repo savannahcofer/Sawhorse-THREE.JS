@@ -93,6 +93,11 @@ let animPhase = 0;
 let isPlaying = false; // Start with animation not playing
 let isDraggingSlider = false;
 let lastTime = 0;
+const PAUSE_MS = 500; // 0.5s pauses at boundaries
+let isInPause = false;
+let pauseUntil = 0;
+// pauseMode: 'wrapAfterHoldAt1' (pause at t=1 then wrap) or 'holdAt0Start' (wrap then pause at t=0)
+let pauseMode = null;
 
 // --- Animation loop ---
 function animate(currentTime) {
@@ -102,15 +107,49 @@ function animate(currentTime) {
     
     // Update animation only if playing and not dragging slider
     if (isPlaying && !isDraggingSlider) {
-        const deltaTime = currentTime - lastTime;
-        t += deltaTime * 0.001; // Convert to seconds and scale
-        
-        if (t > 1) {
-            t = 0;
-            animPhase = (animPhase + 1) % 2; // Changed from 3 to 2 phases
+        if (isInPause) {
+            // Hold at current boundary value until pause ends
+            if (currentTime >= pauseUntil) {
+                // End of pause
+                if (pauseMode === 'wrapAfterHoldAt1') {
+                    // After holding at t=1, wrap to next phase and start at t=0
+                    t = 0;
+                    animPhase = (animPhase + 1) % 2;
+                } else if (pauseMode === 'holdAt0Start') {
+                    // After holding at t=0, continue running from t=0 in the same phase (already set)
+                    // No state change needed
+                }
+                isInPause = false;
+                pauseMode = null;
+                lastTime = currentTime;
+            } else {
+                // Still paused; keep timeline frozen and keep timebase fresh
+                lastTime = currentTime;
+            }
+        } else {
+            const deltaTime = currentTime - lastTime;
+            t += deltaTime * 0.001; // Convert to seconds and scale
+
+            if (t >= 1) {
+                const nextPhase = (animPhase + 1) % 2;
+                if (nextPhase === 1) {
+                    // Mid-cycle: finish phase 0, pause at t=1 then wrap
+                    t = 1;
+                    isInPause = true;
+                    pauseMode = 'wrapAfterHoldAt1';
+                    pauseUntil = currentTime + PAUSE_MS;
+                } else {
+                    // End of cycle: finish phase 1, wrap immediately and pause at t=0
+                    t = 0;
+                    animPhase = nextPhase; // 0
+                    isInPause = true;
+                    pauseMode = 'holdAt0Start';
+                    pauseUntil = currentTime + PAUSE_MS;
+                }
+            }
+
+            lastTime = currentTime;
         }
-        
-        lastTime = currentTime;
     }
     
     // Update slider position (only if not being dragged)
@@ -187,17 +226,30 @@ slider.addEventListener('mouseup', () => {
 slider.addEventListener('input', (event) => {
     const value = parseInt(event.target.value);
     const totalProgress = value / 100;
-    
-    // Calculate phase and time from total progress
-    animPhase = Math.floor(totalProgress * 2); // Changed from 3 to 2
-    t = (totalProgress * 2 - animPhase);
-    
-    // Ensure t stays within [0, 1] and phase within [0, 2]
-    if (t >= 1) {
-        t = 0;
-        animPhase = (animPhase + 1) % 2;
+
+    // Calculate phase and time from total progress (2 phases)
+    const scaled = totalProgress * 2;
+    animPhase = Math.floor(scaled);
+    t = scaled - animPhase;
+
+    // Clamp slider max (value 100) to (phase=1, t=1)
+    if (animPhase >= 2) {
+        animPhase = 1;
+        t = 1;
     }
-    
+
+    // Snap near end-of-phase (t -> 1) while dragging
+    const SNAP_EPS = 0.04; // 4% of phase
+    if (t > 1 - SNAP_EPS) {
+        t = 1;
+        const snappedTotal = (animPhase + t) / 2;
+        event.target.value = String(Math.round(snappedTotal * 100));
+    }
+
+    // If user scrubs during a scheduled pause, cancel it; new input defines state
+    isInPause = false;
+    pauseMode = null;
+
     // Update info display
     document.getElementById('phase-info').textContent = `Phase: ${animPhase}`;
     document.getElementById('time-info').textContent = `Time: ${t.toFixed(2)}`;
