@@ -25,6 +25,7 @@ export class SawhorseBlock {
     this.groundLevel = params.groundLevel ?? 0; // Z-coordinate of ground plane (Z-up)
     this.antiblock = params.antiblock ?? false; // default to block (not antiblock)
     this.minZ = params.minZ ?? 0.5;
+    this.showArrows = params.showArrows ?? true; // default to showing arrows
     this.children = [];
     this.parent = null;
     this.arrow = null;
@@ -154,10 +155,14 @@ export class SawhorseBlock {
     this.mesh.add(this.faces);
     
     if (this.arrow) this.mesh.remove(this.arrow);
-    const cent = getTopCentroid(verts);
-    const norm = getTopNormal(verts);
-    this.arrow = createArrow(cent, norm, 0xff0000);
-    this.mesh.add(this.arrow);
+    if (this.showArrows) {
+      const cent = getTopCentroid(verts);
+      const norm = getTopNormal(verts);
+      this.arrow = createArrow(cent, norm, 0xff0000);
+      this.mesh.add(this.arrow);
+    } else {
+      this.arrow = null;
+    }
 
     // If this block has a parent, align this block's bottom face to the parent's top face
     if (this.parent) {

@@ -28,56 +28,56 @@ export class LoungeChairDemo {
     createChairAtX(xOffset) {
         // Create Row 1 (Center, Maximum Displacement)
         const row1block1 = new SawhorseBlock({h1:0.66, h2:0.66, h3:0.66, h4:0.66,  color:0x3366ff, position:[xOffset,0,0],
-            anchored: true});
-        const row1block2 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.66, h4:0.66, color:0x3366ff, position:[xOffset,0,0] });
-        const row1block3 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.66, h4:0.66, color:0x3366ff, position:[xOffset,0,0] });
+            anchored: true, showArrows: false});
+        const row1block2 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.66, h4:0.66, color:0x3366ff, position:[xOffset,0,0], showArrows: false });
+        const row1block3 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.66, h4:0.66, color:0x3366ff, position:[xOffset,0,0], showArrows: false });
         const row1block4 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.8, h4:0.8, color:0x3366ff, position:[xOffset,0,0],
-            antiblock: true, minZ: 0.5});
+            antiblock: true, minZ: 0.5, showArrows: false});
 
         const row2block1 = new SawhorseBlock({ h1:0.35, h2:0.35, h3:0.66, h4:0.66, color:0x3366ff, position:[xOffset,2,0],
-            antiblock: true, minZ: 0.5, anchored: true});
+            antiblock: true, minZ: 0.5, anchored: true, showArrows: false});
         const row2block2 = new SawhorseBlock({ h1:0.35, h2:0.35, h3:0.66, h4:0.66, color:0x3366ff, position:[xOffset,2,0],
-            antiblock: true, minZ: 0.5});
+            antiblock: true, minZ: 0.5, showArrows: false});
         const row2block3 = new SawhorseBlock({ h1:0.35, h2:0.35, h3:0.66, h4:0.66, color:0x3366ff, position:[xOffset,2,0],
-            antiblock: true, minZ: 0.5});
+            antiblock: true, minZ: 0.5, showArrows: false});
         const row2block4 = new SawhorseBlock({ h1:0.35, h2:0.35, h3:0.66, h4:0.66, color:0x3366ff, position:[xOffset,2,0],
-            antiblock: true, minZ: 0.5});
+            antiblock: true, minZ: 0.5, showArrows: false});
 
         const row3block1 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.2, h4:0.2, color:0x3366ff, position:[xOffset,6,0],
-            antiblock: true, minZ: 0.5, anchored: true});
+            antiblock: true, minZ: 0.5, anchored: true, showArrows: false});
         const row3block2 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.2, h4:0.2, color:0x3366ff, position:[xOffset,6,0],
-            antiblock: true, minZ: 0.5});
+            antiblock: true, minZ: 0.5, showArrows: false});
         const row3block3 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.2, h4:0.2, color:0x3366ff, position:[xOffset,6,0],
-            antiblock: true, minZ: 0.5});
+            antiblock: true, minZ: 0.5, showArrows: false});
         const row3block4 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.2, h4:0.2, color:0x3366ff, position:[xOffset,6,0],
-            antiblock: true, minZ: 0.5});
+            antiblock: true, minZ: 0.5, showArrows: false});
 
         const row4block1 = new SawhorseBlock({ h1:0.5, h2:0.5, h3:0.28, h4:0.28, color:0x3366ff, position:[xOffset,9.25,0],
-            antiblock: true, minZ: 0.5, anchored: true});
+            antiblock: true, minZ: 0.5, anchored: true, showArrows: false});
         const row4block2 = new SawhorseBlock({ h1:0.5, h2:0.5, h3:0.28, h4:0.28, color:0x3366ff, position:[xOffset,9.25,0],
-            antiblock: true, minZ: 0.5});
+            antiblock: true, minZ: 0.5, showArrows: false});
         const row4block3 = new SawhorseBlock({ h1:0.5, h2:0.5, h3:0.28, h4:0.28, color:0x3366ff, position:[xOffset,9.25,0],
-            antiblock: true, minZ: 0.5});
+            antiblock: true, minZ: 0.5, showArrows: false});
         const row4block4 = new SawhorseBlock({ h1:0.5, h2:0.5, h3:0.28, h4:0.28, color:0x3366ff, position:[xOffset,9.25,0],
-            antiblock: true, minZ: 0.5});
+            antiblock: true, minZ: 0.5, showArrows: false});
 
         const row5block1 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.5, h4:0.5, color:0x3366ff, position:[xOffset,11.25,0],
-            antiblock: true, minZ: 0.5, anchored: true});
+            antiblock: true, minZ: 0.5, anchored: true, showArrows: false});
         const row5block2 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.5, h4:0.5, color:0x3366ff, position:[xOffset,11.25,0],
-            antiblock: true, minZ: 0.5});
+            antiblock: true, minZ: 0.5, showArrows: false});
         const row5block3 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.5, h4:0.5, color:0x3366ff, position:[xOffset,11.25,0],
-            antiblock: true, minZ: 0.5});
+            antiblock: true, minZ: 0.5, showArrows: false});
         const row5block4 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.5, h4:0.5, color:0x3366ff, position:[xOffset,11.25,0],
-            antiblock: true, minZ: 0.5});
+            antiblock: true, minZ: 0.5, showArrows: false});
 
         const row6block1 = new SawhorseBlock({ h1:0.8, h2:0.8, h3:0.66, h4:0.66, color:0x3366ff, position:[xOffset,13.25,0],
-            antiblock: true, minZ: 0.5, anchored: true});
+            antiblock: true, minZ: 0.5, anchored: true, showArrows: false});
         const row6block2 = new SawhorseBlock({ h1:0.8, h2:0.8, h3:0.66, h4:0.66, color:0x3366ff, position:[xOffset,13.25,0],
-            antiblock: true, minZ: 0.5});
+            antiblock: true, minZ: 0.5, showArrows: false});
         const row6block3 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.66, h4:0.66, color:0x3366ff, position:[xOffset,13.25,0],
-            antiblock: true, minZ: 0.5});
+            antiblock: true, minZ: 0.5, showArrows: false});
         const row6block4 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.66, h4:0.66, color:0x3366ff, position:[xOffset,13.25,0],
-            antiblock: true, minZ: 0.5});
+            antiblock: true, minZ: 0.5, showArrows: false});
 
         // Stack per row and add to scene
         row1block1.addChild(row1block2);
