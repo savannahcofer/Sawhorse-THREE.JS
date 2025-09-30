@@ -9,135 +9,142 @@ export class LoungeChairDemo {
     constructor(scene) {
         this.scene = scene;
         this.blocks = [];
-        this.bridges = null; // managed by BridgeManager
+        this.bridgeManagers = []; // managed by BridgeManager
         this.setup();
     }
 
 
     setup() {
+        const xOffsets = [0, 2, 4, 6];
+        this.blocks = [];
+        this.bridgeManagers = [];
+        for (const x of xOffsets) {
+            const { blocks, manager } = this.createChairAtX(x);
+            this.blocks.push(...blocks);
+            this.bridgeManagers.push(manager);
+        }
+    }
+
+    createChairAtX(xOffset) {
         // Create Row 1 (Center, Maximum Displacement)
-        const row1block1 = new SawhorseBlock({h1:0.66, h2:0.66, h3:0.66, h4:0.66,  color:0x3366ff, position:[0,0,0],
-            anchored: true});   // the first (blue) block gets anchored to the ground plane
-        const row1block2 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.66, h4:0.66, color:0x3366ff, position:[0,0,0] });
-        const row1block3 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.66, h4:0.66, color:0x3366ff, position:[0,0,0] });
-        const row1block4 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.8, h4:0.8, color:0x3366ff, position:[0,0,0],
+        const row1block1 = new SawhorseBlock({h1:0.66, h2:0.66, h3:0.66, h4:0.66,  color:0x3366ff, position:[xOffset,0,0],
+            anchored: true});
+        const row1block2 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.66, h4:0.66, color:0x3366ff, position:[xOffset,0,0] });
+        const row1block3 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.66, h4:0.66, color:0x3366ff, position:[xOffset,0,0] });
+        const row1block4 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.8, h4:0.8, color:0x3366ff, position:[xOffset,0,0],
             antiblock: true, minZ: 0.5});
 
-        const row2block1 = new SawhorseBlock({ h1:0.35, h2:0.35, h3:0.66, h4:0.66, color:0x3366ff, position:[0,2,0],
+        const row2block1 = new SawhorseBlock({ h1:0.35, h2:0.35, h3:0.66, h4:0.66, color:0x3366ff, position:[xOffset,2,0],
             antiblock: true, minZ: 0.5, anchored: true});
-        const row2block2 = new SawhorseBlock({ h1:0.35, h2:0.35, h3:0.66, h4:0.66, color:0x3366ff, position:[0,2,0],
+        const row2block2 = new SawhorseBlock({ h1:0.35, h2:0.35, h3:0.66, h4:0.66, color:0x3366ff, position:[xOffset,2,0],
             antiblock: true, minZ: 0.5});
-        const row2block3 = new SawhorseBlock({ h1:0.35, h2:0.35, h3:0.66, h4:0.66, color:0x3366ff, position:[0,2,0],
+        const row2block3 = new SawhorseBlock({ h1:0.35, h2:0.35, h3:0.66, h4:0.66, color:0x3366ff, position:[xOffset,2,0],
             antiblock: true, minZ: 0.5});
-        const row2block4 = new SawhorseBlock({ h1:0.35, h2:0.35, h3:0.66, h4:0.66, color:0x3366ff, position:[0,2,0],
+        const row2block4 = new SawhorseBlock({ h1:0.35, h2:0.35, h3:0.66, h4:0.66, color:0x3366ff, position:[xOffset,2,0],
             antiblock: true, minZ: 0.5});
 
-        const row3block1 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.2, h4:0.2, color:0x3366ff, position:[0,6,0],
+        const row3block1 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.2, h4:0.2, color:0x3366ff, position:[xOffset,6,0],
             antiblock: true, minZ: 0.5, anchored: true});
-        const row3block2 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.2, h4:0.2, color:0x3366ff, position:[0,6,0],
+        const row3block2 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.2, h4:0.2, color:0x3366ff, position:[xOffset,6,0],
             antiblock: true, minZ: 0.5});
-        const row3block3 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.2, h4:0.2, color:0x3366ff, position:[0,6,0],
+        const row3block3 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.2, h4:0.2, color:0x3366ff, position:[xOffset,6,0],
             antiblock: true, minZ: 0.5});
-        const row3block4 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.2, h4:0.2, color:0x3366ff, position:[0,6,0],
+        const row3block4 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.2, h4:0.2, color:0x3366ff, position:[xOffset,6,0],
             antiblock: true, minZ: 0.5});
 
-        const row4block1 = new SawhorseBlock({ h1:0.5, h2:0.5, h3:0.28, h4:0.28, color:0x3366ff, position:[0,9.25,0],
+        const row4block1 = new SawhorseBlock({ h1:0.5, h2:0.5, h3:0.28, h4:0.28, color:0x3366ff, position:[xOffset,9.25,0],
             antiblock: true, minZ: 0.5, anchored: true});
-        const row4block2 = new SawhorseBlock({ h1:0.5, h2:0.5, h3:0.28, h4:0.28, color:0x3366ff, position:[0,9.25,0],
+        const row4block2 = new SawhorseBlock({ h1:0.5, h2:0.5, h3:0.28, h4:0.28, color:0x3366ff, position:[xOffset,9.25,0],
             antiblock: true, minZ: 0.5});
-        const row4block3 = new SawhorseBlock({ h1:0.5, h2:0.5, h3:0.28, h4:0.28, color:0x3366ff, position:[0,9.25,0],
+        const row4block3 = new SawhorseBlock({ h1:0.5, h2:0.5, h3:0.28, h4:0.28, color:0x3366ff, position:[xOffset,9.25,0],
             antiblock: true, minZ: 0.5});
-        const row4block4 = new SawhorseBlock({ h1:0.5, h2:0.5, h3:0.28, h4:0.28, color:0x3366ff, position:[0,9.25,0],
+        const row4block4 = new SawhorseBlock({ h1:0.5, h2:0.5, h3:0.28, h4:0.28, color:0x3366ff, position:[xOffset,9.25,0],
             antiblock: true, minZ: 0.5});
 
-        const row5block1 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.5, h4:0.5, color:0x3366ff, position:[0,11.25,0],
+        const row5block1 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.5, h4:0.5, color:0x3366ff, position:[xOffset,11.25,0],
             antiblock: true, minZ: 0.5, anchored: true});
-        const row5block2 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.5, h4:0.5, color:0x3366ff, position:[0,11.25,0],
+        const row5block2 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.5, h4:0.5, color:0x3366ff, position:[xOffset,11.25,0],
             antiblock: true, minZ: 0.5});
-        const row5block3 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.5, h4:0.5, color:0x3366ff, position:[0,11.25,0],
+        const row5block3 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.5, h4:0.5, color:0x3366ff, position:[xOffset,11.25,0],
             antiblock: true, minZ: 0.5});
-        const row5block4 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.5, h4:0.5, color:0x3366ff, position:[0,11.25,0],
+        const row5block4 = new SawhorseBlock({ h1:0.66, h2:0.66, h3:0.5, h4:0.5, color:0x3366ff, position:[xOffset,11.25,0],
             antiblock: true, minZ: 0.5});
 
-        const row6block1 = new SawhorseBlock({ h1:0.8, h2:0.8, h3:0.66, h4:0.66, color:0x3366ff, position:[0,13.25,0],
+        const row6block1 = new SawhorseBlock({ h1:0.8, h2:0.8, h3:0.66, h4:0.66, color:0x3366ff, position:[xOffset,13.25,0],
             antiblock: true, minZ: 0.5, anchored: true});
-        const row6block2 = new SawhorseBlock({ h1:0.8, h2:0.8, h3:0.66, h4:0.66, color:0x3366ff, position:[0,13.25,0],
+        const row6block2 = new SawhorseBlock({ h1:0.8, h2:0.8, h3:0.66, h4:0.66, color:0x3366ff, position:[xOffset,13.25,0],
             antiblock: true, minZ: 0.5});
-        const row6block3 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.66, h4:0.66, color:0x3366ff, position:[0,13.25,0],
+        const row6block3 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.66, h4:0.66, color:0x3366ff, position:[xOffset,13.25,0],
             antiblock: true, minZ: 0.5});
-        const row6block4 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.66, h4:0.66, color:0x3366ff, position:[0,13.25,0],
+        const row6block4 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.66, h4:0.66, color:0x3366ff, position:[xOffset,13.25,0],
             antiblock: true, minZ: 0.5});
 
-        // Row 3 stack on top of block 1, 5, and 9
-        row1block1.addChild(row1block2); // stack on block 1
+        // Stack per row and add to scene
+        row1block1.addChild(row1block2);
         row1block2.addChild(row1block3);
         row1block3.addChild(row1block4);
         row1block1.addToScene(this.scene);
 
-        row2block1.addChild(row2block2); // stack on block 1
+        row2block1.addChild(row2block2);
         row2block2.addChild(row2block3);
         row2block3.addChild(row2block4);
         row2block1.addToScene(this.scene);
 
-        row3block1.addChild(row3block2); // stack on block 1
+        row3block1.addChild(row3block2);
         row3block2.addChild(row3block3);
         row3block3.addChild(row3block4);
         row3block1.addToScene(this.scene);
 
-        row4block1.addChild(row4block2); // stack on block 1
+        row4block1.addChild(row4block2);
         row4block2.addChild(row4block3);
         row4block3.addChild(row4block4);
         row4block1.addToScene(this.scene);
 
-        row5block1.addChild(row5block2); // stack on block 1
+        row5block1.addChild(row5block2);
         row5block2.addChild(row5block3);
         row5block3.addChild(row5block4);
         row5block1.addToScene(this.scene);
 
-        row6block1.addChild(row6block2); // stack on block 1
+        row6block1.addChild(row6block2);
         row6block2.addChild(row6block3);
         row6block3.addChild(row6block4);
         row6block1.addToScene(this.scene);
 
-        this.blocks = [row1block1, row1block2, row1block3, row1block4,
-                       row2block1, row2block2,  row2block3, row2block4,
-                       row3block1, row3block2,  row3block3, row3block4,
-                       row4block1, row4block2,  row4block3, row4block4,
-                       row5block1, row5block2,  row5block3, row5block4,
-                       row6block1, row6block2,  row6block3, row6block4];
+        const blocks = [row1block1, row1block2, row1block3, row1block4,
+                        row2block1, row2block2,  row2block3, row2block4,
+                        row3block1, row3block2,  row3block3, row3block4,
+                        row4block1, row4block2,  row4block3, row4block4,
+                        row5block1, row5block2,  row5block3, row5block4,
+                        row6block1, row6block2,  row6block3, row6block4];
 
-        // Making the bridges!
-        // Top face vertex indices are [0,1,2,3]; we want the edge that faces the other block
-        // For blocks positioned at different Y coordinates, we need to select the correct edges
-        // Since blocks are arranged along Y-axis, we want edges that face each other
-        // Dynamically choose facing top edges for each consecutive pair
-        // Hard-code opposing edges for each adjacent pair: north [0,1] to south [2,3]
+        // Bridges for this chair instance
         const eA = [0, 1], eB = [2, 3];
-
-        this.bridgeManager = new BridgeManager(this.scene, { color: 0x3366ff, debug: false });
+        const manager = new BridgeManager(this.scene, { color: 0x3366ff, debug: false });
         const pairs = [
-            { block1: row1block1, edge1: eA, block2: row2block1, edge2: eB }, // row 1 to row 2
+            { block1: row1block1, edge1: eA, block2: row2block1, edge2: eB },
             { block1: row1block2, edge1: eA, block2: row2block2, edge2: eB },
             { block1: row1block3, edge1: eA, block2: row2block3, edge2: eB },
             { block1: row1block4, edge1: eA, block2: row2block4, edge2: eB },
-            { block1: row2block1, edge1: eA, block2: row3block1, edge2: eB }, // row 2 to row 3
+            { block1: row2block1, edge1: eA, block2: row3block1, edge2: eB },
             { block1: row2block2, edge1: eA, block2: row3block2, edge2: eB },
             { block1: row2block3, edge1: eA, block2: row3block3, edge2: eB },
             { block1: row2block4, edge1: eA, block2: row3block4, edge2: eB },
-            { block1: row3block1, edge1: eA, block2: row4block1, edge2: eB }, // row 3 to row 4
+            { block1: row3block1, edge1: eA, block2: row4block1, edge2: eB },
             { block1: row3block2, edge1: eA, block2: row4block2, edge2: eB },
             { block1: row3block3, edge1: eA, block2: row4block3, edge2: eB },
             { block1: row3block4, edge1: eA, block2: row4block4, edge2: eB },
-            { block1: row4block1, edge1: eA, block2: row5block1, edge2: eB }, // row 4 to row 5
+            { block1: row4block1, edge1: eA, block2: row5block1, edge2: eB },
             { block1: row4block2, edge1: eA, block2: row5block2, edge2: eB },
             { block1: row4block3, edge1: eA, block2: row5block3, edge2: eB },
             { block1: row4block4, edge1: eA, block2: row5block4, edge2: eB },
-            { block1: row5block1, edge1: eA, block2: row6block1, edge2: eB }, // row 5 to row 6
+            { block1: row5block1, edge1: eA, block2: row6block1, edge2: eB },
             { block1: row5block2, edge1: eA, block2: row6block2, edge2: eB },
             { block1: row5block3, edge1: eA, block2: row6block3, edge2: eB },
             { block1: row5block4, edge1: eA, block2: row6block4, edge2: eB }
         ];
-        this.bridges = this.bridgeManager.addMany(pairs);
+        manager.addMany(pairs);
+
+        return { blocks, manager };
     }
 
     animate(t, animPhase) {
@@ -149,7 +156,9 @@ export class LoungeChairDemo {
             }
         });
 
-        if (this.bridgeManager) this.bridgeManager.update();
+        if (this.bridgeManagers && this.bridgeManagers.length) {
+            this.bridgeManagers.forEach(m => m.update());
+        }
     }
 
     cleanup() {
@@ -161,9 +170,9 @@ export class LoungeChairDemo {
         });
         this.blocks = [];
 
-        if (this.bridgeManager) {
-            this.bridgeManager.dispose();
-            this.bridgeManager = null;
+        if (this.bridgeManagers && this.bridgeManagers.length) {
+            this.bridgeManagers.forEach(m => m.dispose());
         }
+        this.bridgeManagers = [];
     }
 } 
