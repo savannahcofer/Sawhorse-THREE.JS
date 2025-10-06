@@ -20,7 +20,7 @@ export const ADJ = [
   [0,0,0,1,0,0,0,1,0,0,0,1,0,1,0,0]  // 15 (c4x): 3 (a4), 7 (a8), 11 (b4x), 13 (c2x)
 ];
 
-export function makeCuboidBlockVector(tx, h1x, h2x, h3x, h4x, d=0) {
+export function makeBlockVector(tx, h1x, h2x, h3x, h4x, d=0) {
   const hh1x = 1 - Math.sqrt(1 - h1x**2);
   const hh2x = 1 - Math.sqrt(1 - h2x**2);
   const hh3x = 1 - Math.sqrt(1 - h3x**2);
@@ -34,7 +34,7 @@ export function makeCuboidBlockVector(tx, h1x, h2x, h3x, h4x, d=0) {
   const a7 = [ 1, -1, -1+2*tx*hh3x];
   const a8 = [-1, -1, -1+2*tx*hh4x];
   const c1x = [1-Math.sqrt(Math.abs((2*tx*hh1x)*(-1+tx) - (h1x**2)*(tx**2))), 1-h1x, 0];
-  const c2x = [-1+Math.sqrt(Math.abs((2*t*hh2x)*(-1+tx) - (h2x**2)*(tx**2))), 1-h2x, 0];
+  const c2x = [-1+Math.sqrt(Math.abs((2*tx*hh2x)*(-1+tx) - (h2x**2)*(tx**2))), 1-h2x, 0];
   const c3x = [1-Math.sqrt(Math.abs((2*tx*hh3x)*(-1+tx) - (h3x**2)*(tx**2))), -1+h3x, 0];
   const c4x = [-1+Math.sqrt(Math.abs((2*tx*hh4x)*(-1+tx) - (h4x**2)*(tx**2))), -1+h4x, 0];
   const b1x = [1, (1-h1x)+Math.sqrt(h1x**2*(1-tx**2) - 2*tx*hh1x*(1-tx)), 0];

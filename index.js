@@ -5,6 +5,7 @@ import { SingleBlockDemo } from './demos/singleBlock.js';
 import { TwoBlockBridgeDemo } from './demos/twoBlockBridge.js';
 import { ThreeBlockChainDemo } from './demos/threeBlockChain.js';
 import { LoungeChairDemo } from './demos/loungeChair.js';
+import { SingleBlockDemo as SingleCuboidDemo } from './demos/singleCuboid.js';
 
 // Demo manager class
 class DemoManager {
@@ -15,7 +16,8 @@ class DemoManager {
             'single': SingleBlockDemo,
             'two-bridge': TwoBlockBridgeDemo,
             'three-chain': ThreeBlockChainDemo,
-            'lounge-chair': LoungeChairDemo
+            'lounge-chair': LoungeChairDemo,
+            'single-cuboid': SingleCuboidDemo
         };
     }
 

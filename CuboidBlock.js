@@ -9,14 +9,15 @@ import {
   ADJ,
   getBottomCentroid,
   makeAntiBlockVector
-} from './blockUtils.js';
+} from './cuboidUtils.js';
 
-export class SawhorseBlock {
+export class CuboidBlock {
   constructor(params) {
-    this.h1x = params.h1x ?? 0.5;
-    this.h2x = params.h2x ?? 0.5;
-    this.h3x = params.h3x ?? 0.5;
-    this.h4x = params.h4x ?? 0.5;
+    // Accept both x-suffixed and plain h1..h4 inputs
+    this.h1x = params.h1x ?? params.h1 ?? 0.5;
+    this.h2x = params.h2x ?? params.h2 ?? 0.5;
+    this.h3x = params.h3x ?? params.h3 ?? 0.5;
+    this.h4x = params.h4x ?? params.h4 ?? 0.5;
     this.h1y = params.h1y ?? 0.5;
     this.h2y = params.h2y ?? 0.5;
     this.h3y = params.h3y ?? 0.5;
@@ -88,7 +89,7 @@ export class SawhorseBlock {
   }
 
   setT(t) {
-    this.t = t;
+    this.tx = t;
     this.updateGeometry();
   }
 
