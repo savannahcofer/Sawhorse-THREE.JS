@@ -13,13 +13,23 @@ import {
 
 export class SawhorseBlock {
   constructor(params) {
-    this.h1 = params.h1 ?? 0.2;
-    this.h2 = params.h2 ?? 0.2;
-    this.h3 = params.h3 ?? 0.7;
-    this.h4 = params.h4 ?? 0.7;
+    this.h1x = params.h1x ?? 0.5;
+    this.h2x = params.h2x ?? 0.5;
+    this.h3x = params.h3x ?? 0.5;
+    this.h4x = params.h4x ?? 0.5;
+    this.h1y = params.h1y ?? 0.5;
+    this.h2y = params.h2y ?? 0.5;
+    this.h3y = params.h3y ?? 0.5;
+    this.h4y = params.h4y ?? 0.5;
+    this.h1z = params.h1z ?? 0.5;
+    this.h2z = params.h2z ?? 0.5;
+    this.h3z = params.h3z ?? 0.5;
+    this.h4z = params.h4z ?? 0.5;
     this.color = params.color ?? 0x3366ff;
     this.position = params.position ?? [0,0,0];
-    this.t = params.t ?? 0;
+    this.tx = params.tx ?? 0;
+    this.ty = params.ty ?? 0;
+    this.tz = params.tz ?? 0;
     this.opacity = params.opacity ?? 0.3; // Add opacity parameter
     this.anchored = params.anchored ?? false;
     this.groundLevel = params.groundLevel ?? 0; // Z-coordinate of ground plane (Z-up)
@@ -31,9 +41,9 @@ export class SawhorseBlock {
     this.arrow = null;
     // Initialize geometry based on selected block type
     if (this.antiblock) {
-      this.vertices = makeAntiBlockVector(this.t, this.h1, this.h2, this.h3, this.h4, 0, this.minZ);
+      this.vertices = makeAntiBlockVector(this.tx, this.h1x, this.h2x, this.h3x, this.h4x, 0, this.minZ);
     } else {
-      this.vertices = makeBlockVector(this.t, this.h1, this.h2, this.h3, this.h4, 0);
+      this.vertices = makeBlockVector(this.tx, this.h1x, this.h2x, this.h3x, this.h4x, 0);
     }
     
     // Create both wireframe and faces
@@ -100,9 +110,9 @@ export class SawhorseBlock {
   updateGeometry() {
     // Recompute vertices based on selected block type
     if (this.antiblock) {
-      this.vertices = makeAntiBlockVector(this.t, this.h1, this.h2, this.h3, this.h4, 0, this.minZ);
+      this.vertices = makeAntiBlockVector(this.tx, this.h1x, this.h2x, this.h3x, this.h4x, 0, this.minZ);
     } else {
-      this.vertices = makeBlockVector(this.t, this.h1, this.h2, this.h3, this.h4, 0);
+      this.vertices = makeBlockVector(this.tx, this.h1x, this.h2x, this.h3x, this.h4x, 0);
     }
     let verts = this.vertices;
 
