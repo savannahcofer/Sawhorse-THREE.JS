@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { computeBridgeQuadPoints, isBridgeFlatForAllT, isQuadPlanarAtCurrentT } from './bridgeUtils.js';
 
-// createBridge.js - Create a quad mesh bridging two edges from two blocks
+// createBridge.js: Create a quad mesh bridging two edges from two blocks
 //
-// Public API:
-// - createBridge(block1, edge1, block2, edge2, options)
+// to add this in your code you can:
+// createBridge(block1, edge1, block2, edge2, options)
 //    returns { mesh, update, dispose, meta }
 //
 // Edge format: [i, j] or { i, j } where i,j are indices into the block's 16-vertex array

@@ -1,0 +1,236 @@
+import * as THREE from 'three';
+import {
+  makeBlockVector,
+  getTopCentroid,
+  getTopNormal,
+  createBlockWireframe,
+  createBlockFaces,
+  createArrow,
+  ADJ,
+  getBottomCentroid,
+  makeAntiBlockVector
+} from './blockUtils.js';
+
+export class SawhorseBlock {
+  constructor(params) {
+    this.h1 = params.h1 ?? 0.2;
+    this.h2 = params.h2 ?? 0.2;
+    this.h3 = params.h3 ?? 0.7;
+    this.h4 = params.h4 ?? 0.7;
+    this.color = params.color ?? 0x3366ff;
+    this.position = params.position ?? [0,0,0];
+    this.t = params.t ?? 0;
+    this.opacity = params.opacity ?? 0.3; // Add opacity parameter
+    this.anchored = params.anchored ?? false;
+    this.groundLevel = params.groundLevel ?? 0; // Z-coordinate of ground plane (Z-up)
+    this.antiblock = params.antiblock ?? false; // default to block (not antiblock)
+    this.minZ = params.minZ ?? 0.5;
+    this.showArrows = params.showArrows ?? true; // default to showing arrows
+    this.children = [];
+    this.parent = null;
+    this.arrow = null;
+    // Initialize geometry based on selected block type
+    if (this.antiblock) {
+      this.vertices = makeAntiBlockVector(this.t, this.h1, this.h2, this.h3, this.h4, 0, this.minZ);
+    } else {
+      this.vertices = makeBlockVector(this.t, this.h1, this.h2, this.h3, this.h4, 0);
+    }
+    
+    // Create both wireframe and faces
+    this.wireframe = createBlockWireframe(this.vertices, this.color);
+    this.faces = createBlockFaces(this.vertices, this.color, this.opacity);
+    
+    // Group them together
+    this.mesh = new THREE.Group();
+    this.mesh.add(this.wireframe);
+    this.mesh.add(this.faces);
+    
+    this.mesh.position.set(...this.position);
+
+    // Root orientation (Z-up):
+    // anchored root: no fixed rotation (we align the bottom face to ground dynamically)
+    // non-anchored root: no default rotation in Z-up
+    if (!params.parent) {
+      if (this.anchored) {
+        this.mesh.rotation.set(0, 0, 0);
+      }
+    }
+    
+    this.mesh.userData.block = this;
+    this.arrow = null;
+  }
+
+  addToScene(scene) {
+    scene.add(this.mesh);
+    if (this.arrow) scene.add(this.arrow);
+    this.children.forEach(child => child.addToScene(this.mesh));
+  }
+
+  addChild(childBlock) {
+    this.children.push(childBlock);
+    childBlock.parent = this;
+    this.mesh.add(childBlock.mesh);
+    if (childBlock.arrow) this.mesh.add(childBlock.arrow);
+  }
+
+  setPosition(x, y, z) {
+    this.mesh.position.set(x, y, z);
+  }
+
+  setT(t) {
+    this.t = t;
+    this.updateGeometry();
+  }
+
+  // this is for anchoring the parent block to the ground plane (Z-up)
+  anchorToGround(translatedVertices) {
+    if (!this.anchored) return;
+
+    // Get bottom face centroid from the translated vertices
+    const bottomCentroid = getBottomCentroid(translatedVertices);
+
+    // Calculate the Z offset needed to place bottom face on ground (Z-up)
+    const zOffset = this.groundLevel - bottomCentroid[2];
+
+    // Apply the offset to the mesh position
+    this.mesh.position.z = this.position[2] + zOffset;
+  }
+
+  // this is the function that applies the transformation to all the block
+  updateGeometry() {
+    // Recompute vertices based on selected block type
+    if (this.antiblock) {
+      this.vertices = makeAntiBlockVector(this.t, this.h1, this.h2, this.h3, this.h4, 0, this.minZ);
+    } else {
+      this.vertices = makeBlockVector(this.t, this.h1, this.h2, this.h3, this.h4, 0);
+    }
+    let verts = this.vertices;
+
+    // Root transform (Z-up): keep geometry in local space; adjust rotation+position for anchoring
+    if (!this.parent) {
+      if (this.anchored) {
+        // 1) Align bottom face plane normal to +Z
+        const v4 = new THREE.Vector3(...verts[4]);
+        const v5 = new THREE.Vector3(...verts[5]);
+        const v6 = new THREE.Vector3(...verts[6]);
+        const a = v5.clone().sub(v4);
+        const b = v6.clone().sub(v4);
+        const n = a.clone().cross(b);
+        if (n.lengthSq() < 1e-12) n.set(0, 0, 1); // fallback if degenerate
+        n.normalize();
+        const up = new THREE.Vector3(0, 0, 1);
+        const qAlign = new THREE.Quaternion().setFromUnitVectors(n, up);
+        this.mesh.quaternion.copy(qAlign);
+
+        // 2) Place the bottom face on the ground plane (z = groundLevel)
+        const bc = getBottomCentroid(verts);
+        const bcRot = new THREE.Vector3(bc[0], bc[1], bc[2]).applyQuaternion(qAlign);
+        // Keep the bottom centroid fixed in world XY while aligning Z to ground
+        // World bottom-centroid = mesh.position + bcRot → set mesh.position.xy to cancel bcRot.xy
+        this.mesh.position.set(
+            this.position[0] - bcRot.x,
+            this.position[1] - bcRot.y,
+            this.position[2] + (this.groundLevel - bcRot.z)
+        );
+      } else {
+        this.mesh.position.set(this.position[0], this.position[1], this.position[2]);
+      }
+    }
+    
+    // Update wireframe
+    const points = [];
+    for (let i=0; i<16; ++i) {
+      for (let j=i+1; j<16; ++j) {
+        if (ADJ[i][j]) {
+          points.push(new THREE.Vector3(...verts[i]));
+          points.push(new THREE.Vector3(...verts[j]));
+        }
+      }
+    }
+    this.wireframe.geometry.setFromPoints(points);
+    
+    // Update faces
+    this.mesh.remove(this.faces);
+    this.faces = createBlockFaces(verts, this.color, this.opacity);
+    this.mesh.add(this.faces);
+    
+    if (this.arrow) this.mesh.remove(this.arrow);
+    if (this.showArrows) {
+      const cent = getTopCentroid(verts);
+      const norm = getTopNormal(verts);
+      this.arrow = createArrow(cent, norm, 0xff0000);
+      this.mesh.add(this.arrow);
+    } else {
+      this.arrow = null;
+    }
+
+    // If this block has a parent, align this block's bottom face to the parent's top face
+    if (this.parent) {
+      const parentVerts = this.parent.vertices;
+      const childVerts = verts;
+
+      // Build orthonormal frame on parent's top face using vertices 0 (a1), 1 (a2), 3 (a4) (Z-up)
+      const p0 = new THREE.Vector3(...parentVerts[0]);
+      const p1 = new THREE.Vector3(...parentVerts[1]);
+      const p3 = new THREE.Vector3(...parentVerts[3]);
+      const pU = p1.clone().sub(p0);
+      const pVraw = p3.clone().sub(p0);
+      let pW = pU.clone().cross(pVraw);
+      if (pU.lengthSq() < 1e-12 || pVraw.lengthSq() < 1e-12 || pW.lengthSq() < 1e-12) {
+        // Degenerate case, skip alignment
+      } else {
+        pU.normalize();
+        pW.normalize();
+        const pV = pW.clone().cross(pU).normalize();
+        const parentBasis = new THREE.Matrix4().makeBasis(pU, pV, pW);
+        const qParent = new THREE.Quaternion().setFromRotationMatrix(parentBasis);
+
+        // Build orthonormal frame on child's bottom face using vertices 4 (a5), 5 (a6), 7 (a8) (Z-up)
+        const c4 = new THREE.Vector3(...childVerts[4]);
+        const c5 = new THREE.Vector3(...childVerts[5]);
+        const c7 = new THREE.Vector3(...childVerts[7]);
+        const cU = c5.clone().sub(c4);
+        const cVraw = c7.clone().sub(c4);
+        let cW = cU.clone().cross(cVraw);
+        if (cU.lengthSq() >= 1e-12 && cVraw.lengthSq() >= 1e-12 && cW.lengthSq() >= 1e-12) {
+          // Flip bottom normal so it faces the parent's top normal direction (Z-up)
+          cU.normalize();
+          cW.normalize().multiplyScalar(-1);
+          const cV = cW.clone().cross(cU).normalize();
+          const childBasis = new THREE.Matrix4().makeBasis(cU, cV, cW);
+          const qChild = new THREE.Quaternion().setFromRotationMatrix(childBasis);
+
+          // Rotation that maps child's bottom face frame to parent's top face frame
+          const qMap = qParent.clone().multiply(qChild.clone().invert());
+
+          // Position: map child's bottom centroid to parent's top centroid in parent local space
+          const parentTopC = getTopCentroid(parentVerts);
+          const childBottomC = getBottomCentroid(childVerts);
+          const childBottomCVec = new THREE.Vector3(childBottomC[0], childBottomC[1], childBottomC[2]).applyQuaternion(qMap);
+          const targetPos = new THREE.Vector3(parentTopC[0], parentTopC[1], parentTopC[2]).sub(childBottomCVec);
+
+          // Ensure the child extends away from the parent (not upside down)
+          const childTopC = getTopCentroid(childVerts);
+          const childTopCVec = new THREE.Vector3(childTopC[0], childTopC[1], childTopC[2]).applyQuaternion(qMap);
+          const heightVec = childTopCVec.clone().sub(childBottomCVec); // in parent local frame
+
+          if (heightVec.dot(pW) < 0) {
+            // Flip 180° around an in-plane axis to place the child above the parent
+            // Rotating around pU (an edge direction in the contact plane) inverts the normal direction
+            const qFlip = new THREE.Quaternion().setFromAxisAngle(pU, Math.PI);
+            const qMap2 = qFlip.clone().multiply(qMap);
+            const childBottomCVec2 = new THREE.Vector3(childBottomC[0], childBottomC[1], childBottomC[2]).applyQuaternion(qMap2);
+            const targetPos2 = new THREE.Vector3(parentTopC[0], parentTopC[1], parentTopC[2]).sub(childBottomCVec2);
+            this.mesh.quaternion.copy(qMap2);
+            this.mesh.position.copy(targetPos2);
+          } else {
+            this.mesh.quaternion.copy(qMap);
+            this.mesh.position.copy(targetPos);
+          }
+        }
+      }
+    }
+    // finally update each of the children blocks by calling this exact funciton
+    this.children.forEach(child => child.updateGeometry());
+  }
+} 
