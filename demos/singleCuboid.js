@@ -23,7 +23,7 @@ export class SingleBlockDemo {
             h4x: 0.8, 
             color: 0x9933ff, 
             position: [0, 0, 0],
-            anchored: true
+            anchored: false
         });
         
         this.block.addToScene(this.scene);
