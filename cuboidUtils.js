@@ -20,7 +20,9 @@ export const ADJ = [
   [0,0,0,1,0,0,0,1,0,0,0,1,0,1,0,0]  // 15 (c4x): 3 (a4), 7 (a8), 11 (b4x), 13 (c2x)
 ];
 
-export function makeBlockVector(tx, h1x, h2x, h3x, h4x, d=0) {
+export function makeBlockVector(tx, h1x, h2x, h3x, h4x,
+                                ty, h1y, h2y, h3y, h4y,
+                                tz, h1z, h2z, h3z, h4z, d=0) {
   const hh1x = 1 - Math.sqrt(1 - h1x**2);
   const hh2x = 1 - Math.sqrt(1 - h2x**2);
   const hh3x = 1 - Math.sqrt(1 - h3x**2);
@@ -41,7 +43,12 @@ export function makeBlockVector(tx, h1x, h2x, h3x, h4x, d=0) {
   const b2x = [-1, (1-h2x)+Math.sqrt(h2x**2*(1-tx**2) - 2*tx*hh2x*(1-tx)), 0];
   const b3x = [1, (-1+h3x)-Math.sqrt(h3x**2*(1-tx**2) - 2*tx*hh3x*(1-tx)), 0];
   const b4x = [-1, (-1+h4x)-Math.sqrt(h4x**2*(1-tx**2) - 2*tx*hh4x*(1-tx)), 0];
-  return [a1,a2,a3,a4,a5,a6,a7,a8,b1x,b2x,b3x,b4x,c1x,c2x,c3x,c4x];
+  const b1y = [(1-h1y)+Math.sqrt(h1y**2*(1-ty**2) - 2*ty*hh1y*(1-ty)), 1, 0];
+  const b2y = [(1-h2y)+Math.sqrt(h2y**2*(1-ty**2) - 2*ty*hh2y*(1-ty)), -1, 0];
+  const b3y = [(-1+h3y)-Math.sqrt(h3y**2*(1-ty**2) - 2*ty*hh3y*(1-ty)), 1, 0];
+  const b4y = [(-1+h4y)-Math.sqrt(h4y**2*(1-ty**2) - 2*ty*hh4y*(1-ty)), -1, 0];
+  return [a1,a2,a3,a4,a5,a6,a7,a8,b1x,b2x,b3x,b4x,b1y,b2y,b3y,b4y,
+          c1x,c2x,c3x,c4x];
 }
 
 export function makeAntiBlockVector(t, h1, h2, h3, h4, d=0, minZ) {
