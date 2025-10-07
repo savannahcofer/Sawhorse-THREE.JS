@@ -11,6 +11,33 @@ import {
   makeAntiBlockVector
 } from './cuboidUtils.js';
 
+// Small helper to create a camera-facing text sprite for vertex labels
+function createTextSprite(text) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.font = '64px monospace';
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center';
+  const x = canvas.width / 2;
+  const y = canvas.height / 2;
+  // outline for readability
+  ctx.lineWidth = 8;
+  ctx.strokeStyle = 'rgba(0,0,0,0.7)';
+  ctx.strokeText(text, x, y);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(text, x, y);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.minFilter = THREE.LinearFilter;
+  const material = new THREE.SpriteMaterial({ map: texture, depthTest: false, depthWrite: false, transparent: true });
+  const sprite = new THREE.Sprite(material);
+  // world units; tuned for ~2x2x2 sized blocks
+  sprite.scale.set(0.35, 0.18, 1);
+  return sprite;
+}
+
 export class CuboidBlock {
   constructor(params) {
     // Accept both x-suffixed and plain h1..h4 inputs
@@ -44,7 +71,15 @@ export class CuboidBlock {
     if (this.antiblock) {
       this.vertices = makeAntiBlockVector(this.tx, this.h1x, this.h2x, this.h3x, this.h4x, 0, this.minZ);
     } else {
-      this.vertices = makeBlockVector(this.tx, this.h1x, this.h2x, this.h3x, this.h4x, 0);
+      this.vertices = makeBlockVector(
+        this.tx,
+        this.h1x, this.h2x, this.h3x, this.h4x,
+        this.ty,
+        this.h1y, this.h2y, this.h3y, this.h4y,
+        this.tz,
+        this.h1z, this.h2z, this.h3z, this.h4z,
+        0
+      );
     }
     
     // Create both wireframe and faces
@@ -69,6 +104,28 @@ export class CuboidBlock {
     
     this.mesh.userData.block = this;
     this.arrow = null;
+
+    // Vertex labels (cuboid-only)
+    this.showVertexLabels = params.showVertexLabels ?? true;
+    this.labelsGroup = new THREE.Group();
+    this.labelsGroup.renderOrder = 10;
+    this.vertexLabelSprites = null;
+    if (this.showVertexLabels) {
+      const labelNames = [
+        'a1','a2','a3','a4','a5','a6','a7','a8',
+        'b1x','b2x','b3x','b4x',
+        'b1y','b2y','b3y','b4y',
+        'c1x','c2x','c3x','c4x'
+      ];
+      const count = Math.min(labelNames.length, this.vertices.length);
+      this.vertexLabelSprites = [];
+      for (let i = 0; i < count; i++) {
+        const sprite = createTextSprite(labelNames[i]);
+        this.vertexLabelSprites.push(sprite);
+        this.labelsGroup.add(sprite);
+      }
+      this.mesh.add(this.labelsGroup);
+    }
   }
 
   addToScene(scene) {
@@ -113,7 +170,15 @@ export class CuboidBlock {
     if (this.antiblock) {
       this.vertices = makeAntiBlockVector(this.tx, this.h1x, this.h2x, this.h3x, this.h4x, 0, this.minZ);
     } else {
-      this.vertices = makeBlockVector(this.tx, this.h1x, this.h2x, this.h3x, this.h4x, 0);
+      this.vertices = makeBlockVector(
+        this.tx,
+        this.h1x, this.h2x, this.h3x, this.h4x,
+        this.ty,
+        this.h1y, this.h2y, this.h3y, this.h4y,
+        this.tz,
+        this.h1z, this.h2z, this.h3z, this.h4z,
+        0
+      );
     }
     let verts = this.vertices;
 
@@ -150,8 +215,9 @@ export class CuboidBlock {
     
     // Update wireframe
     const points = [];
-    for (let i=0; i<16; ++i) {
-      for (let j=i+1; j<16; ++j) {
+    const n = Math.min(ADJ.length, verts.length);
+    for (let i=0; i<n; ++i) {
+      for (let j=i+1; j<n; ++j) {
         if (ADJ[i][j]) {
           points.push(new THREE.Vector3(...verts[i]));
           points.push(new THREE.Vector3(...verts[j]));
@@ -173,6 +239,26 @@ export class CuboidBlock {
       this.mesh.add(this.arrow);
     } else {
       this.arrow = null;
+    }
+
+    // Update vertex label positions for all vertices present
+    if (this.vertexLabelSprites) {
+      const topNormalArr = getTopNormal(verts);
+      const topNormal = new THREE.Vector3(topNormalArr[0], topNormalArr[1], topNormalArr[2]);
+      if (topNormal.lengthSq() < 1e-12) topNormal.set(0, 0, 1);
+      topNormal.normalize();
+      const count = Math.min(this.vertexLabelSprites.length, verts.length);
+      for (let i = 0; i < count; i++) {
+        // Top: indices 0..3, Bottom: 4..7, Mid-plane (b/c): 8..19
+        const isTop = (i >= 0 && i <= 3);
+        const isBottom = (i >= 4 && i <= 7);
+        const isMid = !isTop && !isBottom;
+        const base = new THREE.Vector3(verts[i][0], verts[i][1], verts[i][2]);
+        const scale = isMid ? 0.06 : 0.08;
+        // Offset all labels along +top normal for readability (depthTest:false ensures visibility)
+        const v = base.add(topNormal.clone().multiplyScalar(scale));
+        this.vertexLabelSprites[i].position.copy(v);
+      }
     }
 
     // If this block has a parent, align this block's bottom face to the parent's top face

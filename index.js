@@ -86,8 +86,30 @@ let groundPlaneVisible = true;
 // Initialize demo manager
 const demoManager = new DemoManager(scene);
 
-// Load initial demo (three-block chain)
-demoManager.loadDemo('lounge-chair');
+// Load initial demo
+demoManager.loadDemo('single-cuboid');
+
+// Ensure cuboid sliders are visible on initial load if single-cuboid is active
+const initCuboidControls = document.getElementById('cuboid-controls');
+if (initCuboidControls) {
+    const selEl = document.getElementById('demo-selector');
+    const selected = selEl ? selEl.value : 'single-cuboid';
+    if (selected === 'single-cuboid') {
+        initCuboidControls.style.display = 'block';
+        const sAll = document.getElementById('cuboid-t-all-slider');
+        const sTx = document.getElementById('cuboid-tx-slider');
+        const sTy = document.getElementById('cuboid-ty-slider');
+        const sTz = document.getElementById('cuboid-tz-slider');
+        if (sAll && sTx && sTy && sTz) {
+            sAll.value = '0';
+            sTx.value = '0';
+            sTy.value = '0';
+            sTz.value = '0';
+        }
+    } else {
+        initCuboidControls.style.display = 'none';
+    }
+}
 
 // --- Animation control variables ---
 let t = 0;
