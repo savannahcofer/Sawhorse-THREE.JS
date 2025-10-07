@@ -181,7 +181,28 @@ window.addEventListener('resize', () => {
 
 // Demo selector event listener
 document.getElementById('demo-selector').addEventListener('change', (event) => {
-    demoManager.loadDemo(event.target.value);
+    const selected = event.target.value;
+    demoManager.loadDemo(selected);
+    // Show cuboid-specific controls only for single-cuboid demo
+    const cuboidControls = document.getElementById('cuboid-controls');
+    if (cuboidControls) {
+        if (selected === 'single-cuboid') {
+            cuboidControls.style.display = 'block';
+            // reset cuboid sliders to 0 on load
+            const sAll = document.getElementById('cuboid-t-all-slider');
+            const sTx = document.getElementById('cuboid-tx-slider');
+            const sTy = document.getElementById('cuboid-ty-slider');
+            const sTz = document.getElementById('cuboid-tz-slider');
+            if (sAll && sTx && sTy && sTz) {
+                sAll.value = '0';
+                sTx.value = '0';
+                sTy.value = '0';
+                sTz.value = '0';
+            }
+        } else {
+            cuboidControls.style.display = 'none';
+        }
+    }
 });
 
 // Ground plane toggle event listener
@@ -256,3 +277,65 @@ slider.addEventListener('input', (event) => {
     document.getElementById('phase-info').textContent = `Phase: ${animPhase}`;
     document.getElementById('time-info').textContent = `Time: ${t.toFixed(2)}`;
 });
+
+// --- Cuboid-specific slider handlers (only take effect for single-cuboid demo) ---
+const cuboidAll = document.getElementById('cuboid-t-all-slider');
+const cuboidTx = document.getElementById('cuboid-tx-slider');
+const cuboidTy = document.getElementById('cuboid-ty-slider');
+const cuboidTz = document.getElementById('cuboid-tz-slider');
+
+function isSingleCuboidActive() {
+    const sel = document.getElementById('demo-selector');
+    return sel && sel.value === 'single-cuboid' && demoManager.currentDemo;
+}
+
+function toUnit(valueStr) {
+    const v = parseInt(valueStr, 10);
+    if (Number.isNaN(v)) return 0;
+    return Math.min(1, Math.max(0, v / 100));
+}
+
+if (cuboidAll) {
+    cuboidAll.addEventListener('input', (event) => {
+        if (!isSingleCuboidActive()) return;
+        const u = toUnit(event.target.value);
+        // Keep individual sliders in sync
+        if (cuboidTx) cuboidTx.value = String(Math.round(u * 100));
+        if (cuboidTy) cuboidTy.value = String(Math.round(u * 100));
+        if (cuboidTz) cuboidTz.value = String(Math.round(u * 100));
+        // Inform demo
+        if (typeof demoManager.currentDemo.setAllT === 'function') {
+            demoManager.currentDemo.setAllT(u);
+        }
+    });
+}
+
+if (cuboidTx) {
+    cuboidTx.addEventListener('input', (event) => {
+        if (!isSingleCuboidActive()) return;
+        const u = toUnit(event.target.value);
+        if (typeof demoManager.currentDemo.setTx === 'function') {
+            demoManager.currentDemo.setTx(u);
+        }
+    });
+}
+
+if (cuboidTy) {
+    cuboidTy.addEventListener('input', (event) => {
+        if (!isSingleCuboidActive()) return;
+        const u = toUnit(event.target.value);
+        if (typeof demoManager.currentDemo.setTy === 'function') {
+            demoManager.currentDemo.setTy(u);
+        }
+    });
+}
+
+if (cuboidTz) {
+    cuboidTz.addEventListener('input', (event) => {
+        if (!isSingleCuboidActive()) return;
+        const u = toUnit(event.target.value);
+        if (typeof demoManager.currentDemo.setTz === 'function') {
+            demoManager.currentDemo.setTz(u);
+        }
+    });
+}

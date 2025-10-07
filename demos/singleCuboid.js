@@ -7,6 +7,10 @@ export class SingleBlockDemo {
     constructor(scene) {
         this.scene = scene;
         this.block = null;
+        this.useManual = false;
+        this.manualTx = 0;
+        this.manualTy = 0;
+        this.manualTz = 0;
         this.setup();
     }
 
@@ -26,14 +30,15 @@ export class SingleBlockDemo {
     }
 
     animate(t, animPhase) {
-        // Two-phase animation: phase 0 (0→1), phase 1 (1→0)
-        if (animPhase === 0) {
-            // Phase 0: animate from 0 to 1
-            this.block.setT(t);
-        } else {
-            // Phase 1: animate from 1 to 0 (reverse)
-            this.block.setT(1 - t);
+        // If user is adjusting sliders, honor manual t_x and ignore global animation
+        if (this.useManual) {
+            this.block.setT(this.manualTx);
+            return;
         }
+
+        // Two-phase animation: phase 0 (0→1), phase 1 (1→0)
+        const value = animPhase === 0 ? t : 1 - t;
+        this.block.setT(value);
     }
 
     cleanup() {
@@ -41,5 +46,36 @@ export class SingleBlockDemo {
             this.scene.remove(this.block.mesh);
         }
         this.block = null;
+    }
+
+    // --- Slider-driven controls ---
+    setAllT(u) {
+        this.useManual = true;
+        this.manualTx = u;
+        this.manualTy = u;
+        this.manualTz = u;
+        this.block.setT(u);
+    }
+
+    setTx(u) {
+        this.useManual = true;
+        this.manualTx = u;
+        this.block.setT(u);
+    }
+
+    setTy(u) {
+        this.useManual = true;
+        this.manualTy = u;
+        // no-op for geometry currently
+    }
+
+    setTz(u) {
+        this.useManual = true;
+        this.manualTz = u;
+        // no-op for geometry currently
+    }
+
+    clearManualT() {
+        this.useManual = false;
     }
 } 
