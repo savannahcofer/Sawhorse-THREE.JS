@@ -55,8 +55,15 @@ export function makeBlockVector(tx, h1x, h2x, h3x, h4x,
   const avg_a2a6 = ((1-2*ty*hh2y) + (1-2*ty*hh4y)) / 2; // for b2x
   const avg_a3a7 = ((-1+2*ty*hh1y) + (-1+2*ty*hh3y)) / 2; // for b3x
   const avg_a4a8 = ((-1+2*ty*hh2y) + (-1+2*ty*hh4y)) / 2; // for b4x
-  const avg_x_c1zc3z = ((-Math.sqrt(Math.abs((2*tx*hh1x)*(-1+tx) - (h1x**2)*(tx**2))))+
-                                (-Math.sqrt(Math.abs((2*tx*hh3x)*(-1+tx) - (h3x**2)*(tx**2))))) / 2;
+  const c1z_xvalue = 1-Math.sqrt(Math.abs((2*tx*hh1x)*(-1+tx) - (h1x**2)*(tx**2)));
+  const c2z_xvalue = -1+Math.sqrt(Math.abs((2*tx*hh2x)*(-1+tx) - (h2x**2)*(tx**2)));
+  const c3z_xvalue = 1-Math.sqrt(Math.abs((2*tx*hh3x)*(-1+tx) - (h3x**2)*(tx**2)));
+  const c4z_xvalue = -1+Math.sqrt(Math.abs((2*tx*hh4x)*(-1+tx) - (h4x**2)*(tx**2)));
+  const c1x_xvalue = 1-Math.sqrt(Math.abs((2*ty*hh1y)*(-1+ty) - (h1y**2)*(ty**2)));
+  const c2x_xvalue = -1+Math.sqrt(Math.abs((2*ty*hh2y)*(-1+ty) - (h2y**2)*(ty**2)));
+  const c3x_xvalue = 1-Math.sqrt(Math.abs((2*ty*hh3y)*(-1+ty) - (h3y**2)*(ty**2)));
+  const c4x_xvalue = -1+Math.sqrt(Math.abs((2*ty*hh4y)*(-1+ty) - (h4y**2)*(ty**2)));
+  const avg_xvalue_c1zc3z = (c1z_xvalue + c3z_xvalue) / 2;
   const a1 = [ 1,  1-2*ty*hh1y,  1-2*tx*hh1x];
   const a2 = [-1,  1-2*ty*hh2y,  1-2*tx*hh2x];
   const a3 = [ 1, -1+2*ty*hh1y,  1-2*tx*hh3x];
@@ -65,15 +72,14 @@ export function makeBlockVector(tx, h1x, h2x, h3x, h4x,
   const a6 = [-1,  1-2*ty*hh4y, -1+2*tx*hh2x];
   const a7 = [ 1, -1+2*ty*hh3y, -1+2*tx*hh3x];
   const a8 = [-1, -1+2*ty*hh4y, -1+2*tx*hh4x];
-  const c1z = [1-Math.sqrt(Math.abs((2*tx*hh1x)*(-1+tx) - (h1x**2)*(tx**2))), 1-h1x, 0];
-  const c2z = [-1+Math.sqrt(Math.abs((2*tx*hh2x)*(-1+tx) - (h2x**2)*(tx**2))), 1-h2x, 0];
-  const c3z = [1-Math.sqrt(Math.abs((2*tx*hh3x)*(-1+tx) - (h3x**2)*(tx**2))), -1+h3x, 0];
-  const c4z = [-1+Math.sqrt(Math.abs((2*tx*hh4x)*(-1+tx) - (h4x**2)*(tx**2))), -1+h4x, 0];
-  const c1x = [1-Math.sqrt(Math.abs((2*ty*hh1y)*(-1+ty) - (h1y**2)*(ty**2)))
-                        + avg_x_c1zc3z*h1y, 0, 1-h1y];
-  const c2x = [-1+Math.sqrt(Math.abs((2*ty*hh2y)*(-1+ty) - (h2y**2)*(ty**2))), 0, 1-h2y];
-  const c3x = [1-Math.sqrt(Math.abs((2*ty*hh3y)*(-1+ty) - (h3y**2)*(ty**2))), 0, -1+h3y];
-  const c4x = [-1+Math.sqrt(Math.abs((2*ty*hh4y)*(-1+ty) - (h4y**2)*(ty**2))), 0, -1+h4y];
+  const c1z = [c1z_xvalue, 1-h1x, 0];
+  const c2z = [c2z_xvalue, 1-h2x, 0];
+  const c3z = [c3z_xvalue, -1+h3x, 0];
+  const c4z = [c4z_xvalue, -1+h4x, 0];
+  const c1x = [c1x_xvalue + (avg_xvalue_c1zc3z - 1)*h1y, 0, 1-h1y];
+  const c2x = [c2x_xvalue, 0, 1-h2y];
+  const c3x = [c3x_xvalue, 0, -1+h3y];
+  const c4x = [c4x_xvalue, 0, -1+h4y];
   const b1x = [1, (avg_a1a5-h1x)+Math.sqrt(h1x**2*(1-tx**2) - 2*tx*hh1x*(1-tx)), 0];
   const b2x = [-1, (avg_a2a6-h2x)+Math.sqrt(h2x**2*(1-tx**2) - 2*tx*hh2x*(1-tx)), 0];
   const b3x = [1, (avg_a3a7+h3x)-Math.sqrt(h3x**2*(1-tx**2) - 2*tx*hh3x*(1-tx)), 0];
