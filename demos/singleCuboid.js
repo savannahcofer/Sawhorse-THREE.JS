@@ -20,9 +20,13 @@ export class SingleBlockDemo {
             h1x: 0.3, 
             h2x: 0.3, 
             h3x: 0.8, 
-            h4x: 0.8, 
+            h4x: 0.8,
+            h1y: 0.3,
+            h2y: 0.3,
+            h3y: 0.8,
+            h4y: 0.8,
             color: 0x9933ff, 
-            position: [0, 0, 0],
+            position: [0, 0, 1],
             anchored: false
         });
         
@@ -30,15 +34,17 @@ export class SingleBlockDemo {
     }
 
     animate(t, animPhase) {
-        // If user is adjusting sliders, honor manual t_x and ignore global animation
+        // If user is adjusting sliders, honor manual t for each axis
         if (this.useManual) {
-            this.block.setT(this.manualTx);
+            this.block.setTx(this.manualTx);
+            this.block.setTy(this.manualTy);
+            this.block.setTz(this.manualTz);
             return;
         }
 
         // Two-phase animation: phase 0 (0→1), phase 1 (1→0)
         const value = animPhase === 0 ? t : 1 - t;
-        this.block.setT(value);
+        this.block.setAllT(value);
     }
 
     cleanup() {
@@ -54,25 +60,25 @@ export class SingleBlockDemo {
         this.manualTx = u;
         this.manualTy = u;
         this.manualTz = u;
-        this.block.setT(u);
+        this.block.setAllT(u);
     }
 
     setTx(u) {
         this.useManual = true;
         this.manualTx = u;
-        this.block.setT(u);
+        this.block.setTx(u);
     }
 
     setTy(u) {
         this.useManual = true;
         this.manualTy = u;
-        // no-op for geometry currently
+        this.block.setTy(u);
     }
 
     setTz(u) {
         this.useManual = true;
         this.manualTz = u;
-        // no-op for geometry currently
+        this.block.setTz(u);
     }
 
     clearManualT() {

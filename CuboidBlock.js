@@ -150,6 +150,29 @@ export class CuboidBlock {
     this.updateGeometry();
   }
 
+  // Axis-specific setters to drive x/y/z folding independently
+  setTx(t) {
+    this.tx = t;
+    this.updateGeometry();
+  }
+
+  setTy(t) {
+    this.ty = t;
+    this.updateGeometry();
+  }
+
+  setTz(t) {
+    this.tz = t;
+    this.updateGeometry();
+  }
+
+  setAllT(t) {
+    this.tx = t;
+    this.ty = t;
+    this.tz = t;
+    this.updateGeometry();
+  }
+
   // this is for anchoring the parent block to the ground plane (Z-up)
   anchorToGround(translatedVertices) {
     if (!this.anchored) return;
