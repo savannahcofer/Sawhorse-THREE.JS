@@ -115,7 +115,8 @@ export class CuboidBlock {
         'a1','a2','a3','a4','a5','a6','a7','a8',
         'b1x','b2x','b3x','b4x',
         'b1y','b2y','b3y','b4y',
-        'c1z','c2z','c3z','c4z'
+        'c1z','c2z','c3z','c4z',
+        'c1x'
       ];
       const count = Math.min(labelNames.length, this.vertices.length);
       this.vertexLabelSprites = [];
