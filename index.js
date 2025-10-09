@@ -47,17 +47,23 @@ scene.background = new THREE.Color(0xf0f0f0);
 // Use Z-up globally
 THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
 
-const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-camera.up.set(0, 0, 1);
-camera.position.set(8, 8, 10);
-camera.lookAt(0, 0, 0);
+const perspectiveCamera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+perspectiveCamera.up.set(0, 0, 1);
+perspectiveCamera.position.set(8, 8, 10);
+perspectiveCamera.lookAt(0, 0, 0);
+
+// Camera switching state
+let activeCamera = perspectiveCamera;
+let orthoCamera = null;
+let isOrthoMode = false;
+let orthoFrustumHeight = 0; // world-units height of the ortho frustum
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
 
 // Add OrbitControls setup here
-const controls = new OrbitControls(camera, renderer.domElement);
+const controls = new OrbitControls(perspectiveCamera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.05;
 controls.screenSpacePanning = false;
@@ -187,7 +193,7 @@ function animate(currentTime) {
     document.getElementById('time-info').textContent = `Time: ${t.toFixed(2)}`;
     
     demoManager.animate(t, animPhase);
-    renderer.render(scene, camera);
+    renderer.render(scene, activeCamera);
 }
 
 // Start animation loop
@@ -195,11 +201,88 @@ animate(0);
 
 // --- Event listeners ---
 window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const aspect = width / height;
+
+    if (isOrthoMode && orthoCamera) {
+        const halfH = orthoFrustumHeight * 0.5;
+        const halfW = halfH * aspect;
+        orthoCamera.left = -halfW;
+        orthoCamera.right = halfW;
+        orthoCamera.top = halfH;
+        orthoCamera.bottom = -halfH;
+        orthoCamera.updateProjectionMatrix();
+    } else {
+        perspectiveCamera.aspect = aspect;
+        perspectiveCamera.updateProjectionMatrix();
+    }
+
+    renderer.setSize(width, height);
     controls.update();
 });
+
+// View mode toggle (Perspective <-> Orthographic)
+const viewToggleBtn = document.getElementById('view-toggle');
+if (viewToggleBtn) {
+    viewToggleBtn.addEventListener('click', () => {
+        const target = controls.target.clone();
+
+        if (!isOrthoMode) {
+            // Switching to Orthographic: match current perspective framing
+            const camPos = perspectiveCamera.position.clone();
+            const distance = camPos.clone().sub(target).length();
+            const fovRad = THREE.MathUtils.degToRad(perspectiveCamera.fov);
+            orthoFrustumHeight = 2 * Math.tan(fovRad * 0.5) * distance;
+
+            const aspect = window.innerWidth / window.innerHeight;
+            const halfH = orthoFrustumHeight * 0.5;
+            const halfW = halfH * aspect;
+
+            if (!orthoCamera) {
+                orthoCamera = new THREE.OrthographicCamera(-halfW, halfW, halfH, -halfH, 0.1, 2000);
+            } else {
+                orthoCamera.left = -halfW;
+                orthoCamera.right = halfW;
+                orthoCamera.top = halfH;
+                orthoCamera.bottom = -halfH;
+                orthoCamera.near = 0.1;
+                orthoCamera.far = 2000;
+            }
+            orthoCamera.up.set(0, 0, 1);
+            orthoCamera.position.copy(camPos);
+            orthoCamera.quaternion.copy(perspectiveCamera.quaternion);
+            orthoCamera.updateProjectionMatrix();
+            orthoCamera.lookAt(target);
+
+            activeCamera = orthoCamera;
+            controls.object = activeCamera;
+            controls.update();
+            isOrthoMode = true;
+            viewToggleBtn.textContent = 'View: Orthographic';
+        } else {
+            // Switching to Perspective: try to preserve framing
+            const camPos = activeCamera.position.clone();
+            const distance = camPos.clone().sub(target).length();
+            if (distance > 0.0001 && orthoFrustumHeight > 0) {
+                const fovRad = 2 * Math.atan((orthoFrustumHeight * 0.5) / distance);
+                perspectiveCamera.fov = THREE.MathUtils.radToDeg(fovRad);
+            }
+            perspectiveCamera.aspect = window.innerWidth / window.innerHeight;
+            perspectiveCamera.up.set(0, 0, 1);
+            perspectiveCamera.position.copy(camPos);
+            perspectiveCamera.quaternion.copy(activeCamera.quaternion);
+            perspectiveCamera.updateProjectionMatrix();
+            perspectiveCamera.lookAt(target);
+
+            activeCamera = perspectiveCamera;
+            controls.object = activeCamera;
+            controls.update();
+            isOrthoMode = false;
+            viewToggleBtn.textContent = 'View: Perspective';
+        }
+    });
+}
 
 // Demo selector event listener
 document.getElementById('demo-selector').addEventListener('change', (event) => {

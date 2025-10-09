@@ -76,9 +76,9 @@ export function makeBlockVector(tx, h1x, h2x, h3x, h4x,
   const c2z = [c2z_xvalue, 1-h2x, 0];
   const c3z = [c3z_xvalue, -1+h3x, 0];
   const c4z = [c4z_xvalue, -1+h4x, 0];
-  const c1x = [c1x_xvalue + (avg_xvalue_c1zc3z - 1)*h1y, 0, 1-h1y];
+  const c1x = [c1x_xvalue + (avg_xvalue_c1zc3z-1)*h1y, 0, avg_a1a3-h1y];
   const c2x = [c2x_xvalue, 0, 1-h2y];
-  const c3x = [c3x_xvalue, 0, -1+h3y];
+  const c3x = [c3x_xvalue + (avg_xvalue_c1zc3z-1)*h3y, 0, avg_a5a7+h3y];
   const c4x = [c4x_xvalue, 0, -1+h4y];
   const b1x = [1, (avg_a1a5-h1x)+Math.sqrt(h1x**2*(1-tx**2) - 2*tx*hh1x*(1-tx)), 0];
   const b2x = [-1, (avg_a2a6-h2x)+Math.sqrt(h2x**2*(1-tx**2) - 2*tx*hh2x*(1-tx)), 0];
