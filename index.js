@@ -6,6 +6,7 @@ import { TwoBlockBridgeDemo } from './demos/twoBlockBridge.js';
 import { ThreeBlockChainDemo } from './demos/threeBlockChain.js';
 import { LoungeChairDemo } from './demos/loungeChair.js';
 import { SingleBlockDemo as SingleCuboidDemo } from './demos/singleCuboid.js';
+import { getWorldVertex } from './bridgeUtils.js';
 
 // Demo manager class
 class DemoManager {
@@ -191,6 +192,21 @@ function animate(currentTime) {
     // Update info display
     document.getElementById('phase-info').textContent = `Phase: ${animPhase}`;
     document.getElementById('time-info').textContent = `Time: ${t.toFixed(2)}`;
+    // Update b3y–c3x distance display (only meaningful for Single Cuboid demo)
+    const distEl = document.getElementById('b3y-c3x-info');
+    if (distEl) {
+        const demo = demoManager.currentDemo;
+        const block = demo && demo.block;
+        if (block && Array.isArray(block.vertices) && block.vertices.length >= 23) {
+            // 14 = b3y, 22 = c3x in cuboidUtils indexing
+            const p = getWorldVertex(block, 14);
+            const q = getWorldVertex(block, 22);
+            const d = p.distanceTo(q);
+            distEl.textContent = `|b3y–c3x|: ${d.toFixed(3)}`;
+        } else {
+            distEl.textContent = `|b3y–c3x|: —`;
+        }
+    }
     
     demoManager.animate(t, animPhase);
     renderer.render(scene, activeCamera);
