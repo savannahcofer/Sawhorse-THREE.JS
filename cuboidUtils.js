@@ -64,7 +64,7 @@ export function makeBlockVector(tx, h1x, h2x, h3x, h4x,
   const c3x_xvalue = 1-Math.sqrt(Math.abs((2*ty*hh3y)*(-1+ty) - (h3y**2)*(ty**2)));
   const c4x_xvalue = -1+Math.sqrt(Math.abs((2*ty*hh4y)*(-1+ty) - (h4y**2)*(ty**2)));
   const avg_xvalue_c1zc3z = (c1z_xvalue + c3z_xvalue) / 2;
-  const rho_c3xb3y_fromtx = (Math.PI / 2) - Math.asin((1-c3x_xvalue) /  h3y);
+  const rho_c3xb3y_fromtx = (Math.PI / 2) - Math.asin((1-avg_xvalue_c1zc3z)/  h3y);
   const a1 = [ 1,  1-2*ty*hh1y,  1-2*tx*hh1x];
   const a2 = [-1,  1-2*ty*hh2y,  1-2*tx*hh2x];
   const a3 = [ 1, -1+2*ty*hh1y,  1-2*tx*hh3x];
