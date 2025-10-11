@@ -64,7 +64,11 @@ export function makeBlockVector(tx, h1x, h2x, h3x, h4x,
   const c3x_xvalue = 1-Math.sqrt(Math.abs((2*ty*hh3y)*(-1+ty) - (h3y**2)*(ty**2)));
   const c4x_xvalue = -1+Math.sqrt(Math.abs((2*ty*hh4y)*(-1+ty) - (h4y**2)*(ty**2)));
   const avg_xvalue_c1zc3z = (c1z_xvalue + c3z_xvalue) / 2;
-  const rho_c3xb3y_fromtx = (Math.PI / 2) - Math.asin((1-avg_xvalue_c1zc3z)/  h3y);
+  const avg_xvalue_c2zc4z = (c2z_xvalue + c4z_xvalue) / 2;
+  const rho_c3xb3y_fromtx = Math.acos((1-avg_xvalue_c1zc3z));
+  const rho_c1xb1y_fromtx = Math.acos((1-avg_xvalue_c1zc3z));
+  const rho_c2xb2y_fromtx = Math.acos((-1-avg_xvalue_c2zc4z));
+  const rho_c4xb4y_fromtx = Math.acos((-1-avg_xvalue_c2zc4z));
   const a1 = [ 1,  1-2*ty*hh1y,  1-2*tx*hh1x];
   const a2 = [-1,  1-2*ty*hh2y,  1-2*tx*hh2x];
   const a3 = [ 1, -1+2*ty*hh1y,  1-2*tx*hh3x];
@@ -77,10 +81,10 @@ export function makeBlockVector(tx, h1x, h2x, h3x, h4x,
   const c2z = [c2z_xvalue, 1-h2x, 0];
   const c3z = [c3z_xvalue, -1+h3x, 0];
   const c4z = [c4z_xvalue, -1+h4x, 0];
-  const c1x = [c1x_xvalue + (avg_xvalue_c1zc3z-1)*h1y, 0, avg_a1a3-h1y];
-  const c2x = [c2x_xvalue, 0, 1-h2y];
+  const c1x = [c1x_xvalue - h1y*Math.cos(rho_c1xb1y_fromtx), 0, avg_a1a3-h1y*Math.sin(rho_c1xb1y_fromtx)];
+  const c2x = [c2x_xvalue - h2y*Math.cos(rho_c2xb2y_fromtx), 0, avg_a2a4-h2y*Math.sin(rho_c2xb2y_fromtx)];
   const c3x = [c3x_xvalue - h3y*Math.cos(rho_c3xb3y_fromtx), 0, avg_a5a7+h3y*Math.sin(rho_c3xb3y_fromtx)];
-  const c4x = [c4x_xvalue, 0, -1+h4y];
+  const c4x = [c4x_xvalue -  h4y*Math.cos(rho_c4xb4y_fromtx), 0, avg_a6a8 + h4y*Math.sin(rho_c4xb4y_fromtx)];
   const b1x = [1, (avg_a1a5-h1x)+Math.sqrt(h1x**2*(1-tx**2) - 2*tx*hh1x*(1-tx)), 0];
   const b2x = [-1, (avg_a2a6-h2x)+Math.sqrt(h2x**2*(1-tx**2) - 2*tx*hh2x*(1-tx)), 0];
   const b3x = [1, (avg_a3a7+h3x)-Math.sqrt(h3x**2*(1-tx**2) - 2*tx*hh3x*(1-tx)), 0];
@@ -92,7 +96,7 @@ export function makeBlockVector(tx, h1x, h2x, h3x, h4x,
   const vertices = [a1,a2,a3,a4,a5,a6,a7,a8,b1x,b2x,b3x,b4x,b1y,b2y,b3y,b4y,
           c1z,c2z,c3z,c4z,c1x,c2x,c3x,c4x];
   // Expose computed value for UI/debug consumption without reconstructing the equation elsewhere
-  vertices.display_this = rho_c3xb3y_fromtx;
+  vertices.display_this = avg_xvalue_c2zc4z;
   return vertices;
 }
 
