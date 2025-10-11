@@ -25,6 +25,10 @@ export class SingleBlockDemo {
             h2y: 0.3,
             h3y: 0.8,
             h4y: 0.8,
+            h1z: 0.8,
+            h2z: 0.8,
+            h3z: 0.3,
+            h4z: 0.3,
             color: 0x9933ff, 
             position: [0, 0, 1],
             anchored: false
