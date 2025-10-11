@@ -181,15 +181,11 @@ export function createBlockFaces(vertices, color=0x3366ff, opacity=0.5) {
   // These face definitions are based on the MATLAB code patterns I found
   const faces = [
     // Front face (vertices 1,3,15,13)
-    [0, 2, 18, 16],
-    [4, 6, 18, 16],
     [4, 8, 16],
     [0, 8, 16],
     [2, 10, 18],
     [6, 10, 18],
     // Back face (vertices 2,4,16,14)
-    [1, 3, 19, 17],
-    [5, 7, 19, 17],
     [5, 9, 17],
     [1, 9, 17],
     [3, 11, 19],
@@ -199,7 +195,10 @@ export function createBlockFaces(vertices, color=0x3366ff, opacity=0.5) {
     [0, 1, 9, 8],
     // Left face (vertices 7,8,12,11)
     [6, 7, 11, 10],
-    [2, 3, 11, 10]
+    [2, 3, 11, 10],
+    // Mid-plane quads
+    [20, 18, 22, 16], // c1x, c3z, c3x, c1z
+    [21, 19, 23, 17]  // c2x, c4z, c4x, c2z
   ];
 
   const geometry = new THREE.BufferGeometry();
