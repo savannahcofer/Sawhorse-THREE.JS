@@ -192,9 +192,10 @@ function animate(currentTime) {
     // Update info display
     document.getElementById('phase-info').textContent = `Phase: ${animPhase}`;
     document.getElementById('time-info').textContent = `Time: ${t.toFixed(2)}`;
-    // Update b3y–c3x distance display (only meaningful for Single Cuboid demo)
+    // Update b3y–c3x distance and custom display value (only meaningful for Single Cuboid demo)
     const distEl = document.getElementById('b3y-c3x-info');
-    if (distEl) {
+    const displayEl = document.getElementById('display-this');
+    if (distEl || displayEl) {
         const demo = demoManager.currentDemo;
         const block = demo && demo.block;
         if (block && Array.isArray(block.vertices) && block.vertices.length >= 23) {
@@ -202,9 +203,14 @@ function animate(currentTime) {
             const p = getWorldVertex(block, 14);
             const q = getWorldVertex(block, 22);
             const d = p.distanceTo(q);
-            distEl.textContent = `|b3y–c3x|: ${d.toFixed(3)}`;
+            if (distEl) distEl.textContent = `|b3y–c3x|: ${d.toFixed(3)}`;
+            if (displayEl) {
+                const val = block.vertices && block.vertices.display_this;
+                displayEl.textContent = (typeof val === 'number' && Number.isFinite(val)) ? `display_this: ${val.toFixed(3)}` : 'display_this: —';
+            }
         } else {
-            distEl.textContent = `|b3y–c3x|: —`;
+            if (distEl) distEl.textContent = `|b3y–c3x|: —`;
+            if (displayEl) displayEl.textContent = 'display_this: —';
         }
     }
     
