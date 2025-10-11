@@ -17,9 +17,9 @@ export class SingleBlockDemo {
     setup() {
         // Create a single block with interesting dimensions
         this.block = new CuboidBlock({
-            h1x: 0.3, 
-            h2x: 0.3, 
-            h3x: 0.8, 
+            h1x: 0.3,
+            h2x: 0.3,
+            h3x: 0.8,
             h4x: 0.8,
             h1y: 0.3,
             h2y: 0.3,
