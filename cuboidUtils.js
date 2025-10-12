@@ -62,9 +62,9 @@ export function makeBlockVector(tx, h1x, h2x, h3x, h4x,
   const avg_a1a5_fromy = ((1-2*ty*hh1y) + (1-2*ty*hh3y)) / 2; // for b1x
   const avg_a1a5_fromz = ((1-2*tz*hh1z) + (1-2*tz*hh3z)) / 2; // for b1x
   const avg_a2a6_fromy = ((1-2*ty*hh2y) + (1-2*ty*hh4y)) / 2; // for b2x
-  const avg_a2a6_fromz = ((-1+2*tz*hh2z) + (-1+2*tz*hh4z)) / 2; // for b2x
+  const avg_a2a6_fromz = ((-1+2*tz*hh1z) + (-1+2*tz*hh3z)) / 2; // for b2x
   const avg_a3a7_fromy = ((-1+2*ty*hh1y) + (-1+2*ty*hh3y)) / 2; // for b3x
-  const avg_a3a7_fromz = ((1-2*tz*hh1z) + (1-2*tz*hh3z)) / 2; // for b3x
+  const avg_a3a7_fromz = ((1-2*tz*hh2z) + (1-2*tz*hh4z)) / 2; // for b3x
   const avg_a4a8_fromy = ((-1+2*ty*hh2y) + (-1+2*ty*hh4y)) / 2; // for b4x
   const avg_a4a8_fromz = ((-1+2*tz*hh2z) + (-1+2*ty*hh4z)) / 2; // for b4x
   //const avg_a1a2 = ;// for b1z
@@ -83,15 +83,24 @@ export function makeBlockVector(tx, h1x, h2x, h3x, h4x,
   const avg_xvalue_c2zc4z = (c2z_xvalue + c4z_xvalue) / 2;
   const avg_xvalue_c1xc3x = (c1x_xvalue + c3x_xvalue) / 2;
   const avg_xvalue_c2xc4x = (c2x_xvalue + c4x_xvalue) / 2;
-  const rho_c3xb3y_fromtx = Math.acos((1-avg_xvalue_c1zc3z)); // vertical rho (along center z axis)
+  // rho values between b and c, based on the tx contribution
   const rho_c1xb1y_fromtx = Math.acos((1-avg_xvalue_c1zc3z)); // vertical rho (along center z axis)
+  const rho_c3xb3y_fromtx = Math.acos((1-avg_xvalue_c1zc3z)); // vertical rho (along center z axis)
   const rho_c2xb2y_fromtx = Math.acos((-1-avg_xvalue_c2zc4z)); // vertical rho (along center z axis)
   const rho_c4xb4y_fromtx = Math.acos((-1-avg_xvalue_c2zc4z)); // vertical rho (along center z axis)
   const rho_c1zb1x_fromtx = Math.acos((1-avg_xvalue_c1xc3x)); // horizontal rho (along center y axis)
   const rho_c3zb3x_fromtx = Math.acos((1-avg_xvalue_c1xc3x)); // horizontal rho (along center y axis)
   const rho_c2zb2x_fromtx = Math.acos((-1-avg_xvalue_c2xc4x)); // horizontal rho (along center y axis)
   const rho_c4zb4x_fromtx = Math.acos((-1-avg_xvalue_c2xc4x)); // horizontal rho (along center y axis)
+  // rho values between b and c, based on the tz contribution
   const rho_c1xb1y_fromtz = Math.asin((avg_a1a5_fromz-1)/2) + Math.asin((avg_a3a7_fromz-1)/2);  // vertical rho (along center z axis)
+  const rho_c3xb3y_fromtz = Math.asin((avg_a1a5_fromz-1)/2) + Math.asin((avg_a3a7_fromz-1)/2);  // vertical rho (along center z axis)
+  const rho_c2xb2y_fromtz = Math.asin((avg_a2a6_fromz+1)/2) + Math.asin((avg_a4a8_fromz+1)/2);  // vertical rho (along center z axis)
+  const rho_c4xb4y_fromtz = Math.asin((avg_a2a6_fromz+1)/2) + Math.asin((avg_a4a8_fromz+1)/2);  // vertical rho (along center z axis)
+  const rho_c1zb1x_fromtz = (Math.acos((avg_a1a3_fromz-1)/2) + Math.acos((avg_a5a7_fromz-1)/2))/2; // horizontal rho (along center y axis)
+  const rho_c3zb3x_fromtz = (Math.acos((avg_a1a3_fromz-1)/2) + Math.acos((avg_a5a7_fromz-1)/2))/2; // horizontal rho (along center y axis)
+  const rho_c2zb2x_fromtz = (Math.acos((avg_a2a4_fromz+1)/2) + Math.acos((avg_a6a8_fromz+1)/2))/2; // horizontal rho (along center y axis)
+  const rho_c4zb4x_fromtz = (Math.acos((avg_a2a4_fromz+1)/2) + Math.acos((avg_a6a8_fromz+1)/2))/2; // horizontal rho (along center y axis)
   const a1 = [ 1-2*tz*hh1z,  1-2*ty*hh1y,  1-2*tx*hh1x];
   const a2 = [-1+2*tz*hh1z,  1-2*ty*hh2y,  1-2*tx*hh2x];
   const a3 = [ 1-2*tz*hh2z, -1+2*ty*hh1y,  1-2*tx*hh3x];
@@ -100,14 +109,14 @@ export function makeBlockVector(tx, h1x, h2x, h3x, h4x,
   const a6 = [-1+2*tz*hh3z,  1-2*ty*hh4y, -1+2*tx*hh2x];
   const a7 = [ 1-2*tz*hh4z, -1+2*ty*hh3y, -1+2*tx*hh3x];
   const a8 = [-1+2*tz*hh4z, -1+2*ty*hh4y, -1+2*tx*hh4x];
-  const c1z = [c1z_xvalue - h1x*Math.cos(rho_c1zb1x_fromtx) + (avg_a1a5_fromz-1), avg_a1a5_fromy-h1x*Math.sin(rho_c1zb1x_fromtx), 0];
-  const c2z = [c2z_xvalue - h2x*Math.cos(rho_c2zb2x_fromtx) + (avg_a2a6_fromz+1), avg_a2a6_fromy-h2x*Math.sin(rho_c2zb2x_fromtx), 0];
-  const c3z = [c3z_xvalue- h3x*Math.cos(rho_c3zb3x_fromtx) + (avg_a3a7_fromz-1), avg_a3a7_fromy+h3x*Math.sin(rho_c3zb3x_fromtx), 0];
-  const c4z =      [c4z_xvalue - h4x*Math.cos(rho_c4zb4x_fromtx) + (avg_a4a8_fromz+1), avg_a4a8_fromy+h4x*Math.sin(rho_c4zb4x_fromtx), 0];
+  const c1z = [c1z_xvalue - h1x*Math.cos(rho_c1zb1x_fromtx) + (avg_a1a5_fromz-1)+h1x*(Math.sin(rho_c1zb1x_fromtz)-1), avg_a1a5_fromy-h1x*Math.sin(rho_c1zb1x_fromtx), 0];
+  const c2z = [c2z_xvalue - h2x*Math.cos(rho_c2zb2x_fromtx) + (avg_a2a6_fromz+1)+h2x*(Math.sin(rho_c2zb2x_fromtz)-1), avg_a2a6_fromy-h2x*Math.sin(rho_c2zb2x_fromtx), 0];
+  const c3z = [c3z_xvalue- h3x*Math.cos(rho_c3zb3x_fromtx) + (avg_a3a7_fromz-1)-h3x*(Math.sin(rho_c3zb3x_fromtz)-1), avg_a3a7_fromy+h3x*Math.sin(rho_c3zb3x_fromtx), 0];
+  const c4z =      [c4z_xvalue - h4x*Math.cos(rho_c4zb4x_fromtx) + (avg_a4a8_fromz+1)-h4x*(Math.sin(rho_c4zb4x_fromtz)-1), avg_a4a8_fromy+h4x*Math.sin(rho_c4zb4x_fromtx), 0];
   const c1x = [c1x_xvalue - h1y*Math.cos(rho_c1xb1y_fromtx) + (avg_a1a3_fromz-1)-h1y*Math.sin(rho_c1xb1y_fromtz), 0, avg_a1a3_fromx-h1y*Math.sin(rho_c1xb1y_fromtx)];
-  const c2x = [c2x_xvalue - h2y*Math.cos(rho_c2xb2y_fromtx) + (avg_a2a4_fromz+1), 0, avg_a2a4_fromx-h2y*Math.sin(rho_c2xb2y_fromtx)];
-  const c3x = [c3x_xvalue - h3y*Math.cos(rho_c3xb3y_fromtx) + (avg_a5a7_fromz-1), 0, avg_a5a7_fromx+h3y*Math.sin(rho_c3xb3y_fromtx)];
-  const c4x = [c4x_xvalue - h4y*Math.cos(rho_c4xb4y_fromtx)+ (avg_a6a8_fromz+1), 0, avg_a6a8_fromx+h4y*Math.sin(rho_c4xb4y_fromtx)];
+  const c2x = [c2x_xvalue - h2y*Math.cos(rho_c2xb2y_fromtx) + (avg_a2a4_fromz+1)-h2y*Math.sin(rho_c2xb2y_fromtz), 0, avg_a2a4_fromx-h2y*Math.sin(rho_c2xb2y_fromtx)];
+  const c3x = [c3x_xvalue - h3y*Math.cos(rho_c3xb3y_fromtx) + (avg_a5a7_fromz-1)+h3y*Math.sin(rho_c3xb3y_fromtz), 0, avg_a5a7_fromx+h3y*Math.sin(rho_c3xb3y_fromtx)];
+  const c4x = [c4x_xvalue - h4y*Math.cos(rho_c4xb4y_fromtx)+ (avg_a6a8_fromz+1)+h4y*Math.sin(rho_c4xb4y_fromtz), 0, avg_a6a8_fromx+h4y*Math.sin(rho_c4xb4y_fromtx)];
   const b1x = [avg_a1a5_fromz, (avg_a1a5_fromy-h1x)+Math.sqrt(h1x**2*(1-tx**2) - 2*tx*hh1x*(1-tx)), 0];
   const b2x = [avg_a2a6_fromz, (avg_a2a6_fromy-h2x)+Math.sqrt(h2x**2*(1-tx**2) - 2*tx*hh2x*(1-tx)), 0];
   const b3x = [avg_a3a7_fromz, (avg_a3a7_fromy+h3x)-Math.sqrt(h3x**2*(1-tx**2) - 2*tx*hh3x*(1-tx)), 0];
@@ -119,7 +128,7 @@ export function makeBlockVector(tx, h1x, h2x, h3x, h4x,
   const vertices = [a1,a2,a3,a4,a5,a6,a7,a8,b1x,b2x,b3x,b4x,b1y,b2y,b3y,b4y,
           c1z,c2z,c3z,c4z,c1x,c2x,c3x,c4x];
   // Expose computed value for UI/debug consumption without reconstructing the equation elsewhere
-  vertices.display_this = h1x*Math.cos(rho_c1zb1x_fromtx);
+  vertices.display_this = Math.sin(rho_c1zb1x_fromtx);
   return vertices;
 }
 
