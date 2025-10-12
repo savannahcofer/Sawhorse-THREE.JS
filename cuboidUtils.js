@@ -125,8 +125,14 @@ export function makeBlockVector(tx, h1x, h2x, h3x, h4x,
   const b2y = [avg_a2a4_fromz, 0, (avg_a2a4_fromx-h2y)+Math.sqrt(h2y**2*(1-ty**2) - 2*ty*hh2y*(1-ty))]; // connected to a2 and a4
   const b3y = [avg_a5a7_fromz, 0, (avg_a5a7_fromx+h3y)-Math.sqrt(h3y**2*(1-ty**2) - 2*ty*hh3y*(1-ty))]; // connected to a5 and a7
   const b4y = [avg_a6a8_fromz, 0, (avg_a6a8_fromx+h4y)-Math.sqrt(h4y**2*(1-ty**2) - 2*ty*hh4y*(1-ty))]; // connected to a6 and a8
+  // vertices added for the z direction
+  const b1z = [0, 1, Math.sqrt(h1z**2*(1-tz**2) - 2*tz*hh1y*(1-tz))];
+  const b2z = [0, -1, Math.sqrt(h2z**2*(1-tz**2) - 2*tz*hh2y*(1-tz))];
+  const b3z = [0, 1, -1-Math.sqrt(h3z**2*(1-tz**2) - 2*tz*hh3y*(1-tz))];
+  const b4z = [0, -1, -1-Math.sqrt(h4z**2*(1-tz**2) - 2*tz*hh4y*(1-tz))];
   const vertices = [a1,a2,a3,a4,a5,a6,a7,a8,b1x,b2x,b3x,b4x,b1y,b2y,b3y,b4y,
-          c1z,c2z,c3z,c4z,c1x,c2x,c3x,c4x];
+          c1z,c2z,c3z,c4z,c1x,c2x,c3x,c4x,
+          b1z, b2z, b3z, b4z];
   // Expose computed value for UI/debug consumption without reconstructing the equation elsewhere
   vertices.display_this = Math.sin(rho_c1zb1x_fromtx);
   return vertices;
