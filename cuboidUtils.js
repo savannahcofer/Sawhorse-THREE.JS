@@ -64,7 +64,9 @@ export function makeBlockVector(tx, h1x, h2x, h3x, h4x,
   const avg_a2a6_fromy = ((1-2*ty*hh2y) + (1-2*ty*hh4y)) / 2; // for b2x
   const avg_a2a6_fromz = ((-1+2*tz*hh2z) + (-1+2*tz*hh4z)) / 2; // for b2x
   const avg_a3a7_fromy = ((-1+2*ty*hh1y) + (-1+2*ty*hh3y)) / 2; // for b3x
+  const avg_a3a7_fromz = ((1-2*tz*hh1z) + (1-2*tz*hh3z)) / 2; // for b3x
   const avg_a4a8_fromy = ((-1+2*ty*hh2y) + (-1+2*ty*hh4y)) / 2; // for b4x
+  const avg_a4a8_fromz = ((-1+2*tz*hh2z) + (-1+2*ty*hh4z)) / 2; // for b4x
   //const avg_a1a2 = ;// for b1z
   //const avg_a3a4 = ;// for b2z
   //const avg_a5a6 = ;// for b3z
@@ -107,8 +109,8 @@ export function makeBlockVector(tx, h1x, h2x, h3x, h4x,
   const c4x = [c4x_xvalue - h4y*Math.cos(rho_c4xb4y_fromtx), 0, avg_a6a8_fromx+h4y*Math.sin(rho_c4xb4y_fromtx)];
   const b1x = [avg_a1a5_fromz, (avg_a1a5_fromy-h1x)+Math.sqrt(h1x**2*(1-tx**2) - 2*tx*hh1x*(1-tx)), 0];
   const b2x = [avg_a2a6_fromz, (avg_a2a6_fromy-h2x)+Math.sqrt(h2x**2*(1-tx**2) - 2*tx*hh2x*(1-tx)), 0];
-  const b3x = [1, (avg_a3a7_fromy+h3x)-Math.sqrt(h3x**2*(1-tx**2) - 2*tx*hh3x*(1-tx)), 0];
-  const b4x = [-1, (avg_a4a8_fromy+h4x)-Math.sqrt(h4x**2*(1-tx**2) - 2*tx*hh4x*(1-tx)), 0];
+  const b3x = [avg_a3a7_fromz, (avg_a3a7_fromy+h3x)-Math.sqrt(h3x**2*(1-tx**2) - 2*tx*hh3x*(1-tx)), 0];
+  const b4x = [avg_a4a8_fromz, (avg_a4a8_fromy+h4x)-Math.sqrt(h4x**2*(1-tx**2) - 2*tx*hh4x*(1-tx)), 0];
   const b1y = [avg_a1a3_fromz, 0, (avg_a1a3_fromx-h1y)+Math.sqrt(h1y**2*(1-ty**2) - 2*ty*hh1y*(1-ty))]; // connected to a1 and a3
   const b2y = [avg_a2a4_fromz, 0, (avg_a2a4_fromx-h2y)+Math.sqrt(h2y**2*(1-ty**2) - 2*ty*hh2y*(1-ty))]; // connected to a2 and a4
   const b3y = [avg_a5a7_fromz, 0, (avg_a5a7_fromx+h3y)-Math.sqrt(h3y**2*(1-ty**2) - 2*ty*hh3y*(1-ty))]; // connected to a5 and a7
