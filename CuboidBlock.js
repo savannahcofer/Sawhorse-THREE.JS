@@ -117,7 +117,11 @@ export class CuboidBlock {
         'b1y','b2y','b3y','b4y',
         'c1z','c2z','c3z','c4z',
         'c1x', 'c2x', 'c3x', 'c4x',
-        'b1z', 'b2z', 'b3z', 'b4z'
+        'b1z', 'b2z', 'b3z', 'b4z', // driven z vertices
+        'c1x', 'c2x', 'c3x', 'c4x',
+        'c5y', 'c6y', 'c7y', 'c8y', // passive z vertices
+        'c5x', 'c6x', 'c7x', 'c8x',
+        'c5z', 'c6z', 'c7z', 'c8z'
       ];
       const count = Math.min(labelNames.length, this.vertices.length);
       this.vertexLabelSprites = [];

@@ -67,10 +67,7 @@ export function makeBlockVector(tx, h1x, h2x, h3x, h4x,
   const avg_a3a7_fromz = ((1-2*tz*hh2z) + (1-2*tz*hh4z)) / 2; // for b3x
   const avg_a4a8_fromy = ((-1+2*ty*hh2y) + (-1+2*ty*hh4y)) / 2; // for b4x
   const avg_a4a8_fromz = ((-1+2*tz*hh2z) + (-1+2*ty*hh4z)) / 2; // for b4x
-  //const avg_a1a2 = ;// for b1z
-  //const avg_a3a4 = ;// for b2z
-  //const avg_a5a6 = ;// for b3z
-  //const avg_a7a8 = ;// for b4z
+
   const c1z_xvalue = 1-Math.sqrt(Math.abs((2*tx*hh1x)*(-1+tx) - (h1x**2)*(tx**2)));
   const c2z_xvalue = -1+Math.sqrt(Math.abs((2*tx*hh2x)*(-1+tx) - (h2x**2)*(tx**2)));
   const c3z_xvalue = 1-Math.sqrt(Math.abs((2*tx*hh3x)*(-1+tx) - (h3x**2)*(tx**2)));
@@ -101,6 +98,7 @@ export function makeBlockVector(tx, h1x, h2x, h3x, h4x,
   const rho_c3zb3x_fromtz = (Math.acos((avg_a1a3_fromz-1)/2) + Math.acos((avg_a5a7_fromz-1)/2))/2; // horizontal rho (along center y axis)
   const rho_c2zb2x_fromtz = (Math.acos((avg_a2a4_fromz+1)/2) + Math.acos((avg_a6a8_fromz+1)/2))/2; // horizontal rho (along center y axis)
   const rho_c4zb4x_fromtz = (Math.acos((avg_a2a4_fromz+1)/2) + Math.acos((avg_a6a8_fromz+1)/2))/2; // horizontal rho (along center y axis)
+  // the actual vertex locations
   const a1 = [ 1-2*tz*hh1z,  1-2*ty*hh1y,  1-2*tx*hh1x];
   const a2 = [-1+2*tz*hh1z,  1-2*ty*hh2y,  1-2*tx*hh2x];
   const a3 = [ 1-2*tz*hh2z, -1+2*ty*hh1y,  1-2*tx*hh3x];
@@ -130,9 +128,29 @@ export function makeBlockVector(tx, h1x, h2x, h3x, h4x,
   const b2z = [0, -1, Math.sqrt(h2z**2*(1-tz**2) - 2*tz*hh2y*(1-tz))];
   const b3z = [0, 1, -1-Math.sqrt(h3z**2*(1-tz**2) - 2*tz*hh3y*(1-tz))];
   const b4z = [0, -1, -1-Math.sqrt(h4z**2*(1-tz**2) - 2*tz*hh4y*(1-tz))];
+  // all the z direction c vertices
+  // driven vertices
+  const c1y = [0,1,1-h1z];
+  const c2y = [0,-1,1-h2z];
+  const c3y = [0,1,-1+h3z];
+  const c4y = [0,-1,-1+h4z];
+  // passive vertices
+  const c5y = [0,1-h1z,1];
+  const c6y = [0,1-h3z,-1];
+  const c7y = [0,-1+h2z,1];
+  const c8y = [0,-1+h4z,-1];
+  const c5x = [1-h1y,0,1];
+  const c6x = [1-h3y,0,-1];
+  const c7x = [-1+h2z,0,1];
+  const c8x = [-1+h4z,0,-1];
+  const c5z = [1-h1x,1,0];
+  const c6z = [1-h3x,-1,0];
+  const c7z = [-1+h2x,1,0];
+  const c8z = [-1+h4z,-1,0];
   const vertices = [a1,a2,a3,a4,a5,a6,a7,a8,b1x,b2x,b3x,b4x,b1y,b2y,b3y,b4y,
           c1z,c2z,c3z,c4z,c1x,c2x,c3x,c4x,
-          b1z, b2z, b3z, b4z];
+          b1z, b2z, b3z, b4z, c1y, c2y, c3y, c4y, // driven z direction vertices
+          c5y, c6y, c7y, c8y, c5x, c6x, c7x, c8x, c5z, c6z, c7z, c8z]; // passive vertices
   // Expose computed value for UI/debug consumption without reconstructing the equation elsewhere
   vertices.display_this = Math.sin(rho_c1zb1x_fromtx);
   return vertices;
