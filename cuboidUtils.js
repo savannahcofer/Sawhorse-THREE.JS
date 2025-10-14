@@ -389,6 +389,43 @@ export function createBlockFaces(vertices, color=0x3366ff, opacity=0.5) {
     [21, 19, 23, 17]  // c2x, c4z, c4x, c2z
   ];
 
+  // Auto-add all triangular faces implied by the adjacency graph (i.e., every 3-clique)
+  // without duplicating triangles already specified above. Quads are left as-is.
+  const n = Math.min(ADJ.length, vertices.length);
+  const edge = (i, j) => {
+    const a = Math.min(i, j);
+    const b = Math.max(i, j);
+    return !!(ADJ[a] && ADJ[a][b]);
+  };
+  const triKey = (i, j, k) => {
+    const s = [i, j, k].sort((a, b) => a - b);
+    return `${s[0]}-${s[1]}-${s[2]}`;
+  };
+  const existingTriKeys = new Set();
+  for (const f of faces) {
+    if (f.length === 3) {
+      existingTriKeys.add(triKey(f[0], f[1], f[2]));
+    } else if (f.length === 4) {
+      // Note: we intentionally do NOT reserve the triangulations of quads here,
+      // because the adjacency typically does not include those diagonals.
+    }
+  }
+  const autoTriangles = [];
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      if (!edge(i, j)) continue;
+      for (let k = j + 1; k < n; k++) {
+        if (!edge(i, k) || !edge(j, k)) continue;
+        const key = triKey(i, j, k);
+        if (!existingTriKeys.has(key)) {
+          existingTriKeys.add(key);
+          autoTriangles.push([i, j, k]);
+        }
+      }
+    }
+  }
+  if (autoTriangles.length) faces.push(...autoTriangles);
+
   const geometry = new THREE.BufferGeometry();
   const positions = [];
   const indices = [];
