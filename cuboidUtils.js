@@ -67,6 +67,11 @@ export const ADJ = [
     const b = Math.max(i, j);
     if (ADJ[a] && typeof ADJ[a][b] !== 'undefined') ADJ[a][b] = 1;
   };
+  const disconnect = (i, j) => {
+    const a = Math.min(i, j);
+    const b = Math.max(i, j);
+    if (ADJ[a] && typeof ADJ[a][b] !== 'undefined') ADJ[a][b] = 0;
+  };
   // c2y connections
   connect(29, 2);
   connect(29, 3);
@@ -140,6 +145,15 @@ export const ADJ = [
   connect(35, 6);
   connect(35, 7);
   connect(27, 35);
+  // remove b-b lateral edges
+  // b1y (12) - b2y (13)
+  disconnect(12, 13);
+  // b3y (14) - b4y (15)
+  disconnect(14, 15);
+  // b1x (8) - b2x (9)
+  disconnect(8, 9);
+  // b3x (10) - b4x (11)
+  disconnect(10, 11);
 }
 
 export function makeBlockVector(tx, h1x, h2x, h3x, h4x,
