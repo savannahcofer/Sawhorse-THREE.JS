@@ -175,6 +175,10 @@ export function makeBlockVector(tx, h1x, h2x, h3x, h4x,
   const avg_a5a6_fromx = ((-1+2*tx*hh1x) + (-1+2*tx*hh2x)) / 2; // for b3z
   const avg_a3a4_fromx = ((1-2*tx*hh3x) + (1-2*tx*hh4x)) / 2; // for b2z
   const avg_a7a8_fromx = ((-1+2*tx*hh3x) + (-1+2*tx*hh4x)) / 2; // for b3z
+  const avg_a1a2_fromy = ((1-2*ty*hh1y) + (1-2*ty*hh2y)) / 2; // for b1z
+  const avg_a5a6_fromy = ((-1+2*ty*hh1x) + (-1+2*ty*hh2y)) / 2; // for b3z
+  const avg_a3a4_fromy = ((1-2*ty*hh3x) + (1-2*ty*hh4y)) / 2; // for b2z
+  const avg_a7a8_fromy = ((-1+2*ty*hh3y) + (-1+2*ty*hh4y)) / 2; // for b3z
   const avg_a1a3_fromx = ((1-2*tx*hh1x) + (1-2*tx*hh3x)) / 2; // for b1y
   const avg_a1a3_fromz = ((1-2*tz*hh1z) + (1-2*tz*hh2z)) / 2; // for b1y
   const avg_a2a4_fromx = ((1-2*tx*hh2x) + (1-2*tx*hh4x)) / 2; // for b2y
@@ -248,10 +252,10 @@ export function makeBlockVector(tx, h1x, h2x, h3x, h4x,
   const b3y = [avg_a5a7_fromz, 0, (avg_a5a7_fromx+h3y)-Math.sqrt(h3y**2*(1-ty**2) - 2*ty*hh3y*(1-ty))]; // connected to a5 and a7
   const b4y = [avg_a6a8_fromz, 0, (avg_a6a8_fromx+h4y)-Math.sqrt(h4y**2*(1-ty**2) - 2*ty*hh4y*(1-ty))]; // connected to a6 and a8
   // vertices added for the z direction
-  const b1z = [0, 1, (avg_a1a2_fromx-h1z) + Math.sqrt(h1z**2*(1-tz**2) - 2*tz*hh1z*(1-tz))];
-  const b2z = [0, -1, (avg_a3a4_fromx-h2z) + Math.sqrt(h2z**2*(1-tz**2) - 2*tz*hh2z*(1-tz))];
-  const b3z = [0, 1, (avg_a5a6_fromx+h3z) - Math.sqrt(h3z**2*(1-tz**2) - 2*tz*hh3z*(1-tz))];
-  const b4z = [0, -1, (avg_a7a8_fromx+h4z)-Math.sqrt(h4z**2*(1-tz**2) - 2*tz*hh4z*(1-tz))];
+  const b1z = [0, avg_a1a2_fromy, (avg_a1a2_fromx-h1z) + Math.sqrt(h1z**2*(1-tz**2) - 2*tz*hh1z*(1-tz))];
+  const b2z = [0, avg_a5a6_fromy, (avg_a3a4_fromx-h2z) + Math.sqrt(h2z**2*(1-tz**2) - 2*tz*hh2z*(1-tz))];
+  const b3z = [0, avg_a3a4_fromy, (avg_a5a6_fromx+h3z) - Math.sqrt(h3z**2*(1-tz**2) - 2*tz*hh3z*(1-tz))];
+  const b4z = [0, avg_a7a8_fromy, (avg_a7a8_fromx+h4z)-Math.sqrt(h4z**2*(1-tz**2) - 2*tz*hh4z*(1-tz))];
   // all the z direction c vertices
   // driven vertices
   const c1y = [0,1,1-h1z];
@@ -276,7 +280,7 @@ export function makeBlockVector(tx, h1x, h2x, h3x, h4x,
           b1z, b2z, b3z, b4z, c1y, c2y, c3y, c4y, // driven z direction vertices
           c5y, c6y, c7y, c8y, c5x, c6x, c7x, c8x, c5z, c6z, c7z, c8z]; // passive vertices
   // Expose computed value for UI/debug consumption without reconstructing the equation elsewhere
-  vertices.display_this = Math.sin(rho_c1zb1x_fromtx);
+  vertices.display_this = avg_a3a4_fromy;
   return vertices;
 }
 
