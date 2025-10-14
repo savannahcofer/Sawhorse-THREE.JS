@@ -120,6 +120,26 @@ export const ADJ = [
   connect(39, 15);
   connect(39, 33);
   connect(39, 35);
+  // c5y connections
+  // c5y (32) ↔ a1 (0), a2 (1), b1z (24)
+  connect(32, 0);
+  connect(32, 1);
+  connect(24, 32);
+  // c7y connections
+  // c7y (34) ↔ a3 (2), a4 (3), b2z (25)
+  connect(34, 2);
+  connect(34, 3);
+  connect(25, 34);
+  // c6y connections
+  // c6y (33) ↔ a5 (4), a6 (5), b3z (26)
+  connect(33, 4);
+  connect(33, 5);
+  connect(26, 33);
+  // c8y connections
+  // c8y (35) ↔ a7 (6), a8 (7), b4z (27)
+  connect(35, 6);
+  connect(35, 7);
+  connect(27, 35);
 }
 
 export function makeBlockVector(tx, h1x, h2x, h3x, h4x,
