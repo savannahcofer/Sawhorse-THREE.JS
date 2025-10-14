@@ -119,7 +119,7 @@ export class CuboidBlock {
         'c1x', 'c2x', 'c3x', 'c4x',
         'b1z', 'b2z', 'b3z', 'b4z', // driven z vertices
         'c1x', 'c2x', 'c3x', 'c4x',
-        'c5y', 'c6y', 'c7y', 'c8y', // passive z vertices
+        'c5x', 'c6x', 'c7x', 'c8x', // passive z vertices
         'c5y', 'c6y', 'c7y', 'c8y',
         'c5z', 'c6z', 'c7z', 'c8z'
       ];
