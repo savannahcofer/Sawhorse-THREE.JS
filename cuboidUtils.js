@@ -258,10 +258,10 @@ export function makeBlockVector(tx, h1x, h2x, h3x, h4x,
   const b4z = [0, avg_a7a8_fromy, (avg_a7a8_fromx+h4z)-Math.sqrt(h4z**2*(1-tz**2) - 2*tz*hh4z*(1-tz))];
   // all the z direction c vertices
   // driven vertices
-  const c1y = [0,1,1-h1z];
-  const c2y = [0,-1,1-h2z];
-  const c3y = [0,1,-1+h3z];
-  const c4y = [0,-1,-1+h4z];
+  const c1y = [0,avg_a1a2_fromy,(avg_a1a2_fromx-h1z) + Math.sqrt(h1z**2*(1-tz**2) - 2*tz*hh1z*(1-tz))-h1z];
+  const c2y = [0,avg_a5a6_fromy,-((avg_a5a6_fromx+h3z) - Math.sqrt(h3z**2*(1-tz**2) - 2*tz*hh3z*(1-tz)))-h2z];
+  const c3y = [0,avg_a3a4_fromy,(avg_a5a6_fromx+h3z) - Math.sqrt(h3z**2*(1-tz**2) - 2*tz*hh3z*(1-tz))+h3z];
+  const c4y = [0,avg_a7a8_fromy,(avg_a7a8_fromx+h4z)-Math.sqrt(h4z**2*(1-tz**2) - 2*tz*hh4z*(1-tz))+h4z];
   // passive vertices
   const c5y = [0,1-h1z,1];
   const c6y = [0,1-h3z,-1];
