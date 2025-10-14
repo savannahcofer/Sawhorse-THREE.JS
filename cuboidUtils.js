@@ -263,14 +263,14 @@ export function makeBlockVector(tx, h1x, h2x, h3x, h4x,
   const c3y = [0,avg_a3a4_fromy,(avg_a5a6_fromx+h3z) - Math.sqrt(h3z**2*(1-tz**2) - 2*tz*hh3z*(1-tz))+h3z];
   const c4y = [0,avg_a7a8_fromy,(avg_a7a8_fromx+h4z)-Math.sqrt(h4z**2*(1-tz**2) - 2*tz*hh4z*(1-tz))+h4z];
   // passive vertices
-  const c5y = [0,1-h1z,1];
-  const c6y = [0,1-h3z,-1];
-  const c7y = [0,-1+h2z,1];
-  const c8y = [0,-1+h4z,-1];
-  const c5x = [1-h1y,0,1];
-  const c6x = [1-h3y,0,-1];
-  const c7x = [-1+h2z,0,1];
-  const c8x = [-1+h4z,0,-1];
+  const c5y = [0,avg_a1a2_fromy-h1z,(avg_a1a2_fromx-h1z) + Math.sqrt(h1z**2*(1-tz**2) - 2*tz*hh1z*(1-tz))];
+  const c6y = [0,avg_a3a4_fromy-h3z,(avg_a5a6_fromx+h3z) - Math.sqrt(h3z**2*(1-tz**2) - 2*tz*hh3z*(1-tz))];
+  const c7y = [0,avg_a5a6_fromy+h2z,(avg_a3a4_fromx-h2z) + Math.sqrt(h2z**2*(1-tz**2) - 2*tz*hh2z*(1-tz))];
+  const c8y = [0,avg_a7a8_fromy+h4z,(avg_a7a8_fromx+h4z)-Math.sqrt(h4z**2*(1-tz**2) - 2*tz*hh4z*(1-tz))];
+  const c5x = [1-h1y,0,(avg_a1a3_fromx-h1y)+Math.sqrt(h1y**2*(1-ty**2) - 2*ty*hh1y*(1-ty))];
+  const c6x = [1-h3y,0,(avg_a5a7_fromx+h3y)-Math.sqrt(h3y**2*(1-ty**2) - 2*ty*hh3y*(1-ty))];
+  const c7x = [-1+h2z,0,(avg_a2a4_fromx-h2y)+Math.sqrt(h2y**2*(1-ty**2) - 2*ty*hh2y*(1-ty))];
+  const c8x = [-1+h4z,0,(avg_a6a8_fromx+h4y)-Math.sqrt(h4y**2*(1-ty**2) - 2*ty*hh4y*(1-ty))];
   const c5z = [avg_a1a5_fromz-h1x,(avg_a1a5_fromy-h1x)+Math.sqrt(h1x**2*(1-tx**2) - 2*tx*hh1x*(1-tx)),0];
   const c6z = [avg_a3a7_fromz-h3x,(avg_a3a7_fromy+h3x)-Math.sqrt(h3x**2*(1-tx**2) - 2*tx*hh3x*(1-tx)),0];
   const c7z = [avg_a2a6_fromz+h2x,(avg_a2a6_fromy-h2x)+Math.sqrt(h2x**2*(1-tx**2) - 2*tx*hh2x*(1-tx)),0];
