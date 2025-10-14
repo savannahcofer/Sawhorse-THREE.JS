@@ -271,10 +271,10 @@ export function makeBlockVector(tx, h1x, h2x, h3x, h4x,
   const c6x = [1-h3y,0,-1];
   const c7x = [-1+h2z,0,1];
   const c8x = [-1+h4z,0,-1];
-  const c5z = [1-h1x,1,0];
-  const c6z = [1-h3x,-1,0];
-  const c7z = [-1+h2x,1,0];
-  const c8z = [-1+h4z,-1,0];
+  const c5z = [avg_a1a5_fromz-h1x,(avg_a1a5_fromy-h1x)+Math.sqrt(h1x**2*(1-tx**2) - 2*tx*hh1x*(1-tx)),0];
+  const c6z = [avg_a3a7_fromz-h3x,(avg_a3a7_fromy+h3x)-Math.sqrt(h3x**2*(1-tx**2) - 2*tx*hh3x*(1-tx)),0];
+  const c7z = [avg_a2a6_fromz+h2x,(avg_a2a6_fromy-h2x)+Math.sqrt(h2x**2*(1-tx**2) - 2*tx*hh2x*(1-tx)),0];
+  const c8z = [avg_a4a8_fromz+h4z,(avg_a4a8_fromy+h4x)-Math.sqrt(h4x**2*(1-tx**2) - 2*tx*hh4x*(1-tx)),0];
   const vertices = [a1,a2,a3,a4,a5,a6,a7,a8,b1x,b2x,b3x,b4x,b1y,b2y,b3y,b4y,
           c1z,c2z,c3z,c4z,c1x,c2x,c3x,c4x,
           b1z, b2z, b3z, b4z, c1y, c2y, c3y, c4y, // driven z direction vertices
