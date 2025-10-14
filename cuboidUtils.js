@@ -92,6 +92,34 @@ export const ADJ = [
   // a4 (3) ↔ c8z (43), a8 (7) ↔ c8z (43)
   connect(3, 43);
   connect(7, 43);
+  // c5x connections
+  // c5x (36) ↔ a1 (0), a3 (2), b1y (12), c5y (32), c7y (34)
+  connect(36, 0);
+  connect(36, 2);
+  connect(12, 36);
+  connect(32, 36);
+  connect(34, 36);
+  // c7x connections
+  // c7x (38) ↔ a2 (1), a4 (3), b2y (13), c5y (32), c7y (34)
+  connect(38, 1);
+  connect(38, 3);
+  connect(38, 13);
+  connect(38, 32);
+  connect(38, 34);
+  // c6x connections
+  // c6x (37) ↔ a5 (4), a7 (6), b3y (14), c6y (33), c8y (35)
+  connect(37, 4);
+  connect(37, 6);
+  connect(37, 14);
+  connect(37, 33);
+  connect(37, 35);
+  // c8x connections
+  // c8x (39) ↔ a6 (5), a8 (7), b4y (15), c6y (33), c8y (35)
+  connect(39, 5);
+  connect(39, 7);
+  connect(39, 15);
+  connect(39, 33);
+  connect(39, 35);
 }
 
 export function makeBlockVector(tx, h1x, h2x, h3x, h4x,
