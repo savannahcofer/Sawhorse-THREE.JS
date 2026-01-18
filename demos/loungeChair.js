@@ -6,7 +6,7 @@ import { BridgeManager } from '../BridgeManager.js';
 import { getWorldVertex } from '../bridgeUtils.js';
 
 const CHAIR_BLOCK_COLOR = 0x5edcff;
-const CHAIR_EDGE_COLOR = 0x5edcff;
+const CHAIR_EDGE_COLOR = 0x378ea6;
 
 export class LoungeChairDemo {
     constructor(scene) {
