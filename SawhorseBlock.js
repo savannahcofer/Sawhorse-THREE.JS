@@ -18,6 +18,7 @@ export class SawhorseBlock {
     this.h3 = params.h3 ?? 0.7;
     this.h4 = params.h4 ?? 0.7;
     this.color = params.color ?? 0x3366ff;
+    this.edgeColor = params.edgeColor ?? params.wireColor ?? this.color;
     this.position = params.position ?? [0,0,0];
     this.t = params.t ?? 0;
     this.opacity = params.opacity ?? 0.3; // Add opacity parameter
@@ -37,7 +38,7 @@ export class SawhorseBlock {
     }
     
     // Create both wireframe and faces
-    this.wireframe = createBlockWireframe(this.vertices, this.color);
+    this.wireframe = createBlockWireframe(this.vertices, this.edgeColor);
     this.faces = createBlockFaces(this.vertices, this.color, this.opacity);
     
     // Group them together
@@ -148,6 +149,9 @@ export class SawhorseBlock {
       }
     }
     this.wireframe.geometry.setFromPoints(points);
+    if (this.wireframe && this.wireframe.material && this.wireframe.material.color) {
+      this.wireframe.material.color.set(this.edgeColor);
+    }
     
     // Update faces
     this.mesh.remove(this.faces);
