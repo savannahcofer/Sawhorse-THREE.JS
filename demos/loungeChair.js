@@ -79,7 +79,10 @@ export class LoungeChairDemo {
             antiblock: true, minZ: 0.5, showArrows: false});
         const row6block3 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.66, h4:0.66, color:CHAIR_BLOCK_COLOR, edgeColor:CHAIR_EDGE_COLOR, position:[xOffset,13.25,0],
             antiblock: true, minZ: 0.5, showArrows: false});
-        const row6block4 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.66, h4:0.66, color:CHAIR_BLOCK_COLOR, edgeColor:CHAIR_EDGE_COLOR, position:[xOffset,13.25,0],
+        const row6block4 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.66, h4:0.66, 
+            color: xOffset === 6 ? 0xF2970C : CHAIR_BLOCK_COLOR, 
+            edgeColor: xOffset === 6 ? 0x000000 : CHAIR_EDGE_COLOR, 
+            position:[xOffset,13.25,0],
             antiblock: true, minZ: 0.5, showArrows: false});
 
         // Stack per row and add to scene
