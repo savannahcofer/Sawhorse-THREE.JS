@@ -6,6 +6,7 @@ import { TwoBlockBridgeDemo } from './demos/twoBlockBridge.js';
 import { ThreeBlockChainDemo } from './demos/threeBlockChain.js';
 import { LoungeChairDemo } from './demos/loungeChair.js';
 import { SingleBlockDemo as SingleCuboidDemo } from './demos/singleCuboid.js';
+import { MirrorDemo } from './demos/mirrorDemo.js';
 import { getWorldVertex } from './bridgeUtils.js';
 
 // Demo manager class
@@ -18,7 +19,8 @@ class DemoManager {
             'two-bridge': TwoBlockBridgeDemo,
             'three-chain': ThreeBlockChainDemo,
             'lounge-chair': LoungeChairDemo,
-            'single-cuboid': SingleCuboidDemo
+            'single-cuboid': SingleCuboidDemo,
+            'mirror': MirrorDemo
         };
     }
 
