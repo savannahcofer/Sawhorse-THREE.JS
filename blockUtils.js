@@ -74,31 +74,78 @@ export function makeAntiBlockVector(t, h1, h2, h3, h4, d=0, minZ) {
 }
 
 export function makeInverseBlockVector(t, minZ1, maxZ1, minZ2, maxZ2, minZ3, maxZ3, minZ4, maxZ4, d=0) {
-  const h1 = Math.sqrt(Math.abs((maxZ1/2)**2 - (minZ1/2)**2));
-  const h2 = Math.sqrt(Math.abs((maxZ2/2)**2 - (minZ2/2)**2));
-  const h3 = Math.sqrt(Math.abs((maxZ3/2)**2 - (minZ3/2)**2));
-  const h4 = Math.sqrt(Math.abs((maxZ4/2)**2 - (minZ4/2)**2));
+  const init_t = t;
+  const minus_t = 1 - t;
 
-  const hh1 = 0.5 * (1 - (minZ1/maxZ1));
-  const hh2 = 0.5 * (1 - (minZ2/maxZ2));
-  const hh3 = 0.5 * (1 - (minZ3/maxZ3));
-  const hh4 = 0.5 * (1 - (minZ4/maxZ4));
-  const a1 = [ 1,  1,  maxZ1*(1-2*t*hh1)];
-  const a2 = [-1,  1,  maxZ2*(1-2*t*hh2)];
-  const a3 = [ 1, -1,  maxZ3*(1-2*t*hh3)];
-  const a4 = [-1, -1,  maxZ4*(1-2*t*hh4)];
-  const a5 = [ 1,  1, maxZ1*(-1+2*t*hh1)];
-  const a6 = [-1,  1, maxZ2*(-1+2*t*hh2)];
-  const a7 = [ 1, -1, maxZ3*(-1+2*t*hh3)];
-  const a8 = [-1, -1, maxZ4*(-1+2*t*hh4)];
-  const c1 = [1-Math.sqrt(Math.abs((2*t*hh1)*(-1+t) - (h1**2)*(t**2))), 1-h1, 0];
-  const c2 = [-1+Math.sqrt(Math.abs((2*t*hh2)*(-1+t) - (h2**2)*(t**2))), 1-h2, 0];
-  const c3 = [1-Math.sqrt(Math.abs((2*t*hh3)*(-1+t) - (h3**2)*(t**2))), -1+h3, 0];
-  const c4 = [-1+Math.sqrt(Math.abs((2*t*hh4)*(-1+t) - (h4**2)*(t**2))), -1+h4, 0];
-  const b1 = [1, (1-h1)+Math.sqrt(Math.abs(h1**2*(1-t**2) - 2*t*hh1*(1-t))), 0];
-  const b2 = [-1, (1-h2)+Math.sqrt(Math.abs(h2**2*(1-t**2) - 2*t*hh2*(1-t))), 0];
-  const b3 = [1, (-1+h3)-Math.sqrt(Math.abs(h3**2*(1-t**2) - 2*t*hh3*(1-t))), 0];
-  const b4 = [-1, (-1+h4)-Math.sqrt(Math.abs(h4**2*(1-t**2) - 2*t*hh4*(1-t))), 0];
+  // Declare all output variables at function scope
+  let a1, a2, a3, a4, a5, a6, a7, a8;
+  let b1, b2, b3, b4;
+  let c1, c2, c3, c4;
+  let h1, h2, h3, h4;
+  let hh1, hh2, hh3, hh4;
+
+  h2 = Math.sqrt(Math.abs((maxZ2)**2 - (minZ2)**2));
+  h3 = Math.sqrt(Math.abs((maxZ3)**2 - (minZ3)**2));
+  h4 = Math.sqrt(Math.abs((maxZ4)**2 - (minZ4)**2));
+
+
+  hh2 = 0.5 * (1 - (minZ2/maxZ2));
+  hh3 = 0.5 * (1 - (minZ3/maxZ3));
+  hh4 = 0.5 * (1 - (minZ4/maxZ4));
+
+  // for h1
+  if (minZ1 < maxZ1) {
+    t = init_t;
+    h1 = Math.sqrt(Math.abs((maxZ1)**2 - (minZ1)**2));
+    hh1 = 0.5 * (1 - (minZ1/maxZ1));
+    a1 = [ 1,  1,  maxZ1*(1-2*t*hh1)];
+    a5 = [ 1,  1,  maxZ1*(-1+2*t*hh1)];
+    c1 = [1-Math.sqrt(Math.abs((2*t*hh1)*(-1+t) - (h1**2)*(t**2))), 1-h1, 0];
+    b1 = [1, (1-h1)+Math.sqrt(Math.abs(h1**2*(1-t**2) - 2*t*hh1*(1-t))), 0];
+  } else { // minZ1 > maxZ1
+    t = minus_t;
+    h1 = Math.sqrt(Math.abs((minZ1)**2 - (maxZ1)**2));
+    hh1 = 0.5 * (1 - (maxZ1/minZ1));
+    a1 = [ 1,  1,  minZ1*(1-2*t*hh1)];
+    a5 = [ 1,  1,  minZ1*(-1+2*t*hh1)];
+    c1 = [1-Math.sqrt(Math.abs((2*t*hh1)*(-1+t) - (h1**2)*(t**2))), 1-h1, 0];
+    b1 = [1, (1-h1)+Math.sqrt(Math.abs(h1**2*(1-t**2) - 2*t*hh1*(1-t))), 0];
+  }
+
+
+  // for h2
+  if (minZ2 < maxZ2) {
+    t = init_t;
+  } else {
+    t = minus_t;
+  }
+  a2 = [-1,  1,  maxZ2*(1-2*t*hh2)];
+  a6 = [-1,  1, maxZ2*(-1+2*t*hh2)];
+  c2 = [-1+Math.sqrt(Math.abs((2*t*hh2)*(-1+t) - (h2**2)*(t**2))), 1-h2, 0];
+  b2 = [-1, (1-h2)+Math.sqrt(Math.abs(h2**2*(1-t**2) - 2*t*hh2*(1-t))), 0];
+
+  // for h3
+  if (minZ3 < maxZ3) {
+    t = init_t;
+  } else {
+    t = minus_t;
+  }
+  a3 = [ 1, -1,  maxZ3*(1-2*t*hh3)];
+  a7 = [ 1, -1, maxZ3*(-1+2*t*hh3)];
+  c3 = [1-Math.sqrt(Math.abs((2*t*hh3)*(-1+t) - (h3**2)*(t**2))), -1+h3, 0];
+  b3 = [1, (-1+h3)-Math.sqrt(Math.abs(h3**2*(1-t**2) - 2*t*hh3*(1-t))), 0];
+
+  // for h4
+  if (minZ4 < maxZ4) {
+    t = init_t;
+  } else {
+    t = minus_t;
+  }
+  a4 = [-1, -1,  maxZ4*(1-2*t*hh4)];
+  a8 = [-1, -1, maxZ4*(-1+2*t*hh4)];
+  c4 = [-1+Math.sqrt(Math.abs((2*t*hh4)*(-1+t) - (h4**2)*(t**2))), -1+h4, 0];
+  b4 = [-1, (-1+h4)-Math.sqrt(Math.abs(h4**2*(1-t**2) - 2*t*hh4*(1-t))), 0];
+
   return [a1,a2,a3,a4,a5,a6,a7,a8,b1,b2,b3,b4,c1,c2,c3,c4];
 }
 
