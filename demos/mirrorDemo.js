@@ -73,17 +73,17 @@ export class MirrorDemo {
 
         block3.addToScene(this.scene);
         // side a
-        // block1a.addToScene(this.scene);
-        // block2a.addToScene(this.scene);
-        // block4a.addToScene(this.scene);
-        // block4ra.addToScene(this.scene);
+        block1a.addToScene(this.scene);
+        block2a.addToScene(this.scene);
+        block4a.addToScene(this.scene);
+        block4ra.addToScene(this.scene);
         block5a.addToScene(this.scene);
         block6a.addToScene(this.scene);
         // side b
-        // block1b.addToScene(this.scene);
-        // block2b.addToScene(this.scene);
-        // block4b.addToScene(this.scene);
-        // block4rb.addToScene(this.scene)
+        block1b.addToScene(this.scene);
+        block2b.addToScene(this.scene);
+        block4b.addToScene(this.scene);
+        block4rb.addToScene(this.scene)
         block5b.addToScene(this.scene);
         block6b.addToScene(this.scene);
         // side c

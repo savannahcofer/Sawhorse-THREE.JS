@@ -107,8 +107,8 @@ export function makeInverseBlockVector(t, minZ1, maxZ1, minZ2, maxZ2, minZ3, max
     t = init_t;
     h2 = Math.sqrt(Math.abs((maxZ2)**2 - (minZ2)**2));
     hh2 = 0.5 * (1 - (minZ2/maxZ2));
-    a2 = [ -1,  1,  maxZ1*(1-2*t*hh2)];
-    a6 = [ -1,  1,  maxZ1*(-1+2*t*hh2)];
+    a2 = [ -1,  1,  maxZ2*(1-2*t*hh2)];
+    a6 = [ -1,  1,  maxZ2*(-1+2*t*hh2)];
   } else {
     t = minus_t;
     h2 = Math.sqrt(Math.abs((minZ2)**2 - (maxZ2)**2));
