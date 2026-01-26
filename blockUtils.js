@@ -191,18 +191,51 @@ export function getTopNormal(vertices) {
   ];
 }
 
-export function createBlockWireframe(vertices, color=0x3366ff) {
-  const points = [];
+export function createBlockWireframe(vertices, color=0x3366ff, topEdgeColor=null) {
+  // If no separate top edge color, use single color for all edges
+  if (topEdgeColor === null) {
+    const points = [];
+    for (let i=0; i<16; ++i) {
+      for (let j=i+1; j<16; ++j) {
+        if (ADJ[i][j]) {
+          points.push(new THREE.Vector3(...vertices[i]));
+          points.push(new THREE.Vector3(...vertices[j]));
+        }
+      }
+    }
+    const geometry = new THREE.BufferGeometry().setFromPoints(points);
+    return new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color, linewidth: 2 }));
+  }
+
+  // Separate top face edges from other edges
+  // Top face vertices are 0, 1, 2, 3 - edges where both vertices are in this range
+  const topPoints = [];
+  const otherPoints = [];
+  
   for (let i=0; i<16; ++i) {
     for (let j=i+1; j<16; ++j) {
       if (ADJ[i][j]) {
-        points.push(new THREE.Vector3(...vertices[i]));
-        points.push(new THREE.Vector3(...vertices[j]));
+        const isTopEdge = (i < 4 && j < 4);
+        const targetArray = isTopEdge ? topPoints : otherPoints;
+        targetArray.push(new THREE.Vector3(...vertices[i]));
+        targetArray.push(new THREE.Vector3(...vertices[j]));
       }
     }
   }
-  const geometry = new THREE.BufferGeometry().setFromPoints(points);
-  return new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color, linewidth: 2 }));
+
+  const group = new THREE.Group();
+  
+  if (otherPoints.length > 0) {
+    const otherGeometry = new THREE.BufferGeometry().setFromPoints(otherPoints);
+    group.add(new THREE.LineSegments(otherGeometry, new THREE.LineBasicMaterial({ color, linewidth: 2 })));
+  }
+  
+  if (topPoints.length > 0) {
+    const topGeometry = new THREE.BufferGeometry().setFromPoints(topPoints);
+    group.add(new THREE.LineSegments(topGeometry, new THREE.LineBasicMaterial({ color: topEdgeColor, linewidth: 2 })));
+  }
+  
+  return group;
 }
 
 export function createArrow(origin, dir, color) {
@@ -210,10 +243,14 @@ export function createArrow(origin, dir, color) {
   return arrow;
 }
 
-export function createBlockFaces(vertices, color=0x3366ff, opacity=0.5) {
+export function createBlockFaces(vertices, color=0x3366ff, opacity=0.5, topFaceOpacity=null) {
+  // If topFaceOpacity not specified, use the same opacity for all faces
+  if (topFaceOpacity === null) {
+    topFaceOpacity = opacity;
+  }
+
   // Define the faces based on the adjacency matrix and vertex indices
-  // These face definitions are based on the MATLAB code patterns I found
-  const faces = [
+  const otherFaces = [
     // Front face (vertices 1,3,15,13)
     [0, 2, 14, 12],
     [4, 6, 14, 12],
@@ -228,8 +265,6 @@ export function createBlockFaces(vertices, color=0x3366ff, opacity=0.5) {
     [1, 9, 13],
     [3, 11, 15],
     [7, 11, 15],
-    // Top face (vertices 1,2,4,3)
-    [0, 1, 3, 2],
     // Bottom face (vertices 5,6,8,7)
     [4, 5, 7, 6],
     // Right face (vertices 5,6,10,9)
@@ -240,34 +275,69 @@ export function createBlockFaces(vertices, color=0x3366ff, opacity=0.5) {
     [2, 3, 11, 10]
   ];
 
-  const geometry = new THREE.BufferGeometry();
-  const positions = [];
-  const indices = [];
+  // Top face (vertices 1,2,4,3)
+  const topFace = [0, 1, 3, 2];
 
-  // Create vertices and indices for all faces
-  let vertexIndex = 0;
-  faces.forEach(face => {
-    if (face.length === 3) {
-      // Triangle
-      face.forEach(vertexIdx => {
-        positions.push(...vertices[vertexIdx]);
-      });
-      indices.push(vertexIndex, vertexIndex + 1, vertexIndex + 2);
-      vertexIndex += 3;
-    } else if (face.length === 4) {
-      // Quad - triangulate into two triangles
-      face.forEach(vertexIdx => {
-        positions.push(...vertices[vertexIdx]);
-      });
-      indices.push(vertexIndex, vertexIndex + 1, vertexIndex + 2);
-      indices.push(vertexIndex, vertexIndex + 2, vertexIndex + 3);
-      vertexIndex += 4;
-    }
-  });
+  // Helper function to build geometry from face list
+  function buildFaceGeometry(faceList) {
+    const geometry = new THREE.BufferGeometry();
+    const positions = [];
+    const indices = [];
+    let vertexIndex = 0;
 
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setIndex(indices);
-  geometry.computeVertexNormals();
+    faceList.forEach(face => {
+      if (face.length === 3) {
+        face.forEach(vertexIdx => {
+          positions.push(...vertices[vertexIdx]);
+        });
+        indices.push(vertexIndex, vertexIndex + 1, vertexIndex + 2);
+        vertexIndex += 3;
+      } else if (face.length === 4) {
+        face.forEach(vertexIdx => {
+          positions.push(...vertices[vertexIdx]);
+        });
+        indices.push(vertexIndex, vertexIndex + 1, vertexIndex + 2);
+        indices.push(vertexIndex, vertexIndex + 2, vertexIndex + 3);
+        vertexIndex += 4;
+      }
+    });
+
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+    return geometry;
+  }
+
+  // If top face has different opacity, create two separate meshes in a group
+  if (topFaceOpacity !== opacity) {
+    const group = new THREE.Group();
+
+    // Create other faces mesh
+    const otherGeometry = buildFaceGeometry(otherFaces);
+    const otherMaterial = new THREE.MeshBasicMaterial({
+      color: color,
+      transparent: true,
+      opacity: opacity,
+      side: THREE.DoubleSide
+    });
+    group.add(new THREE.Mesh(otherGeometry, otherMaterial));
+
+    // Create top face mesh with different opacity
+    const topGeometry = buildFaceGeometry([topFace]);
+    const topMaterial = new THREE.MeshBasicMaterial({
+      color: color,
+      transparent: topFaceOpacity < 1,
+      opacity: topFaceOpacity,
+      side: THREE.DoubleSide
+    });
+    group.add(new THREE.Mesh(topGeometry, topMaterial));
+
+    return group;
+  }
+
+  // Otherwise, create single mesh with all faces
+  const allFaces = [...otherFaces, topFace];
+  const geometry = buildFaceGeometry(allFaces);
 
   const material = new THREE.MeshBasicMaterial({
     color: color,

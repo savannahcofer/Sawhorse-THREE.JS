@@ -11,88 +11,91 @@ export class MirrorDemo {
     }
 
     setup() {
+        // Common style: transparent sides, opaque top face
+        const blockStyle = { color: 0x828282, anchored: false, showArrows: false, opacity: 0.3, topFaceOpacity: 0.6, topEdgeColor: 0x333333 };
+
         const block3 = new InverseSawhorse({
             minZ1: (20/60), maxZ1: 1, minZ2: (20/60), maxZ2: 1, minZ3: (20/60), maxZ3: 1.0, minZ4: (20/60), maxZ4: 1.0,
-            color: 0x828282, position: [0, 0, 0], anchored: false, showArrows: false});
+            position: [0, 0, 0], ...blockStyle});
         // side a
         const block1a = new InverseSawhorse({
             minZ1: 1, maxZ1: (10.4/60), minZ2: (49.5/60), maxZ2: (25.25/60), minZ3: (49.5/60), maxZ3: (25.25/60), minZ4: (40/60), maxZ4: (40/60),
-            color: 0x828282, position: [4, 4, 0], anchored: false, showArrows: false});
+            position: [4, 4, 0], ...blockStyle});
         const block2a = new InverseSawhorse({
             minZ1: (40/60), maxZ1: (40/60), minZ2: (29.5/60), maxZ2: (50/60), minZ3: (29.5/60), maxZ3: (50/60), minZ4: (20/60), maxZ4: 1,
-            color: 0x828282, position: [2, 2, 0], anchored: false, showArrows: false});
+            position: [2, 2, 0], ...blockStyle});
         const block4a = new InverseSawhorse({
             minZ1: (49.5/60), maxZ1: (25.25/60), minZ2: (39.5/60), maxZ2: (35/60), minZ3: (40/60), maxZ3: (40/60), minZ4: (29.5/60), maxZ4: (50/60),
-            color: 0x828282, position: [2, 4, 0], anchored: false, showArrows: false});
+            position: [2, 4, 0], ...blockStyle});
         const block4ra = new InverseSawhorse({
             minZ1: (49.5/60), maxZ1: (25.25/60), minZ2: (40/60), maxZ2: (40/60), minZ3: (39.5/60), maxZ3: (35/60), minZ4: (29.5/60), maxZ4: (50/60),
-            color: 0x828282, position: [4, 2, 0], anchored: false, showArrows: false});
+            position: [4, 2, 0], ...blockStyle});
         const block5a = new InverseSawhorse({
             minZ1: (39.5/60), maxZ1: (35/60), minZ2: (39.5/60), maxZ2: (35/60), minZ3: (29.5/60), maxZ3: (50/60), minZ4: (29.5/60), maxZ4: (50/60),
-            color: 0x828282, position: [0, 4, 0], anchored: false, showArrows: false});
+            position: [0, 4, 0], ...blockStyle});
         const block6a = new InverseSawhorse({
             minZ1: (29.5/60), maxZ1: (50/60), minZ2: (29.5/60), maxZ2: (50/60), minZ3: (20/60), maxZ3: 1, minZ4: (20/60), maxZ4: 1,
-            color: 0x828282, position: [0, 2, 0], anchored: false, showArrows: false});
+            position: [0, 2, 0], ...blockStyle});
 
         // side b
         const block1b = new InverseSawhorse({
             minZ1: (49.5/60), maxZ1: (25.25/60), minZ2: 1, maxZ2: (10.4/60), minZ3: (40/60), maxZ3: (40/60), minZ4: (49.5/60), maxZ4: (25.25/60),
-            color: 0x828282, position: [-4, 4, 0], anchored: false, showArrows: false});
+            position: [-4, 4, 0], ...blockStyle});
         const block2b = new InverseSawhorse({
             minZ1: (29.5/60), maxZ1: (50/60), minZ2: (40/60), maxZ2: (40/60), minZ3: (20/60), maxZ3: 1, minZ4: (29.5/60), maxZ4: (50/60),
-            color: 0x828282, position: [-2, 2, 0], anchored: false, showArrows: false});
+            position: [-2, 2, 0], ...blockStyle});
         const block4b = new InverseSawhorse({
             minZ1: (40/60), maxZ1: (40/60), minZ2: (49.5/60), maxZ2: (25.25/60), minZ3: (29.5/60), maxZ3: (50/60),  minZ4: (39.5/60), maxZ4: (35/60),
-            color: 0x828282, position: [-4, 2, 0], anchored: false, showArrows: false});
+            position: [-4, 2, 0], ...blockStyle});
         const block4rb = new InverseSawhorse({
             minZ1: (39.5/60), maxZ1: (35/60), minZ2: (49.5/60), maxZ2: (25.25/60), minZ3: (29.5/60), maxZ3: (50/60), minZ4: (40/60), maxZ4: (40/60),
-            color: 0x828282, position: [-2, 4, 0], anchored: false, showArrows: false});
+            position: [-2, 4, 0], ...blockStyle});
         const block5b = new InverseSawhorse({
             minZ1: (29.5/60), maxZ1: (50/60), minZ2: (39.5/60), maxZ2: (35/60), minZ3: (29.5/60), maxZ3: (50/60), minZ4: (39.5/60), maxZ4: (35/60),
-            color: 0x828282, position: [-4, 0, 0], anchored: false, showArrows: false});
+            position: [-4, 0, 0], ...blockStyle});
         const block6b = new InverseSawhorse({
             minZ1: (20/60), maxZ1: 1, minZ2: (29.5/60), maxZ2: (50/60), minZ3: (20/60), maxZ3: 1, minZ4: (29.5/60), maxZ4: (50/60),
-            color: 0x828282, position: [-2, 0, 0], anchored: false, showArrows: false});
+            position: [-2, 0, 0], ...blockStyle});
 
         // side c
         const block1c = new InverseSawhorse({
             minZ1: (40/60), maxZ1: (40/60), minZ2: (49.5/60), maxZ2: (25.25/60), minZ3: (49.5/60), maxZ3: (25.25/60), minZ4: 1, maxZ4: (10.4/60),
-            color: 0x828282, position: [-4, -4, 0], anchored: false, showArrows: false});
+            position: [-4, -4, 0], ...blockStyle});
         const block2c = new InverseSawhorse({
             minZ1: (20/60), maxZ1: 1, minZ2: (29.5/60), maxZ2: (50/60), minZ3: (29.5/60), maxZ3: (50/60), minZ4: (40/60), maxZ4: (40/60),
-            color: 0x828282, position: [-2, -2, 0], anchored: false, showArrows: false});
+            position: [-2, -2, 0], ...blockStyle});
         const block4c = new InverseSawhorse({
             minZ1: (29.5/60), maxZ1: (50/60), minZ2: (39.5/60), maxZ2: (35/60), minZ3: (40/60), maxZ3: (40/60), minZ4: (49.5/60), maxZ4: (25.25/60),
-            color: 0x828282, position: [-4, -2, 0], anchored: false, showArrows: false});
+            position: [-4, -2, 0], ...blockStyle});
         const block4rc = new InverseSawhorse({
             minZ1: (29.5/60), maxZ1: (50/60), minZ2: (40/60), maxZ2: (40/60), minZ3: (39.5/60), maxZ3: (35/60), minZ4: (49.5/60), maxZ4: (25.25/60),
-            color: 0x828282, position: [-2, -4, 0], anchored: false, showArrows: false});
+            position: [-2, -4, 0], ...blockStyle});
         const block5c = new InverseSawhorse({
             minZ1: (29.5/60), maxZ1: (50/60), minZ2: (29.5/60), maxZ2: (50/60), minZ3: (39.5/60), maxZ3: (35/60), minZ4: (39.5/60), maxZ4: (35/60),
-            color: 0x828282, position: [0, -4, 0], anchored: false, showArrows: false});
+            position: [0, -4, 0], ...blockStyle});
         const block6c = new InverseSawhorse({
             minZ1: (20/60), maxZ1: 1, minZ2: (20/60), maxZ2: 1, minZ3: (29.5/60), maxZ3: (50/60), minZ4: (29.5/60), maxZ4: (50/60),
-            color: 0x828282, position: [0, -2, 0], anchored: false, showArrows: false});
+            position: [0, -2, 0], ...blockStyle});
 
         // side d
         const block1d = new InverseSawhorse({
             minZ1: (49.5/60), maxZ1: (25.25/60), minZ2: (40/60), maxZ2: (40/60), minZ3: 1, maxZ3: (10.4/60), minZ4: (49.5/60), maxZ4: (25.25/60),
-            color: 0x828282, position: [4, -4, 0], anchored: false, showArrows: false});
+            position: [4, -4, 0], ...blockStyle});
         const block2d = new InverseSawhorse({
             minZ1: (29.5/60), maxZ1: (50/60), minZ2: (20/60), maxZ2: 1, minZ3: (40/60), maxZ3: (40/60), minZ4: (29.5/60), maxZ4: (50/60),
-            color: 0x828282, position: [2, -2, 0], anchored: false, showArrows: false});
+            position: [2, -2, 0], ...blockStyle});
         const block4d = new InverseSawhorse({
             minZ1: (40/60), maxZ1: (40/60), minZ2: (29.5/60), maxZ2: (50/60), minZ3: (49.5/60), maxZ3: (25.25/60), minZ4: (39.5/60), maxZ4: (35/60),
-            color: 0x828282, position: [2, -4, 0], anchored: false, showArrows: false});
+            position: [2, -4, 0], ...blockStyle});
         const block4rd = new InverseSawhorse({
             minZ1: (39.5/60), maxZ1: (35/60), minZ2: (29.5/60), maxZ2: (50/60), minZ3: (49.5/60), maxZ3: (25.25/60), minZ4: (40/60), maxZ4: (40/60),
-            color: 0x828282, position: [4, -2, 0], anchored: false, showArrows: false});
+            position: [4, -2, 0], ...blockStyle});
         const block5d = new InverseSawhorse({
             minZ1: (39.5/60), maxZ1: (35/60), minZ2: (29.5/60), maxZ2: (50/60), minZ3: (39.5/60), maxZ3: (35/60), minZ4: (29.5/60), maxZ4: (50/60),
-            color: 0x828282, position: [4, 0, 0], anchored: false, showArrows: false});
+            position: [4, 0, 0], ...blockStyle});
         const block6d = new InverseSawhorse({
             minZ1: (29.5/60), maxZ1: (50/60), minZ2: (20/60), maxZ2: 1, minZ3: (29.5/60), maxZ3: (50/60), minZ4: (20/60), maxZ4: 1,
-            color: 0x828282, position: [2, 0, 0], anchored: false, showArrows: false});
+            position: [2, 0, 0], ...blockStyle});
 
 
         block3.addToScene(this.scene);

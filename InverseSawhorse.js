@@ -23,9 +23,11 @@ export class InverseSawhorse {
     this.maxZ4 = params.maxZ4 ?? 1.0;
     this.color = params.color ?? 0x3366ff;
     this.edgeColor = params.edgeColor ?? params.wireColor ?? this.color;
+    this.topEdgeColor = params.topEdgeColor ?? null; // null means same as edgeColor
     this.position = params.position ?? [0,0,0];
     this.t = params.t ?? 0;
     this.opacity = params.opacity ?? 0.3;
+    this.topFaceOpacity = params.topFaceOpacity ?? null; // null means same as opacity
     this.anchored = params.anchored ?? false;
     this.groundLevel = params.groundLevel ?? 0;
     this.showArrows = params.showArrows ?? true;
@@ -44,8 +46,8 @@ export class InverseSawhorse {
     );
     
     // Create both wireframe and faces
-    this.wireframe = createBlockWireframe(this.vertices, this.edgeColor);
-    this.faces = createBlockFaces(this.vertices, this.color, this.opacity);
+    this.wireframe = createBlockWireframe(this.vertices, this.edgeColor, this.topEdgeColor);
+    this.faces = createBlockFaces(this.vertices, this.color, this.opacity, this.topFaceOpacity);
     
     // Group them together
     this.mesh = new THREE.Group();
@@ -148,23 +150,13 @@ export class InverseSawhorse {
     }
     
     // Update wireframe
-    const points = [];
-    for (let i=0; i<16; ++i) {
-      for (let j=i+1; j<16; ++j) {
-        if (ADJ[i][j]) {
-          points.push(new THREE.Vector3(...verts[i]));
-          points.push(new THREE.Vector3(...verts[j]));
-        }
-      }
-    }
-    this.wireframe.geometry.setFromPoints(points);
-    if (this.wireframe && this.wireframe.material && this.wireframe.material.color) {
-      this.wireframe.material.color.set(this.edgeColor);
-    }
+    this.mesh.remove(this.wireframe);
+    this.wireframe = createBlockWireframe(verts, this.edgeColor, this.topEdgeColor);
+    this.mesh.add(this.wireframe);
     
     // Update faces
     this.mesh.remove(this.faces);
-    this.faces = createBlockFaces(verts, this.color, this.opacity);
+    this.faces = createBlockFaces(verts, this.color, this.opacity, this.topFaceOpacity);
     this.mesh.add(this.faces);
     
     if (this.arrow) this.mesh.remove(this.arrow);
