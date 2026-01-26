@@ -11,17 +11,69 @@ export class MirrorDemo {
     }
 
     setup() {
-        const block1a = new InverseSawhorse({
-            minZ1: 1, maxZ1: (10.4/60), minZ2: (25.25/60), maxZ2: (49.5/60), minZ3: (25.25/60), maxZ3: (49.5/60), minZ4: 0.66, maxZ4: 0.66,
-            color: 0x828282, position: [2, 2, 0], anchored: false, showArrows: false});
         const block3 = new InverseSawhorse({
             minZ1: (20/60), maxZ1: 1, minZ2: (20/60), maxZ2: 1, minZ3: (20/60), maxZ3: 1.0, minZ4: (20/60), maxZ4: 1.0,
             color: 0x828282, position: [0, 0, 0], anchored: false, showArrows: false});
+        // side a
+        const block1a = new InverseSawhorse({
+            minZ1: 1, maxZ1: (10.4/60), minZ2: (49.5/60), maxZ2: (25.25/60), minZ3: (49.5/60), maxZ3: (25.25/60), minZ4: (40/60), maxZ4: (40/60),
+            color: 0x828282, position: [4, 4, 0], anchored: false, showArrows: false});
+        const block2a = new InverseSawhorse({
+            minZ1: (40/60), maxZ1: (40/60), minZ2: (29.5/60), maxZ2: (50/60), minZ3: (29.5/60), maxZ3: (50/60), minZ4: (20/60), maxZ4: 1,
+            color: 0x828282, position: [2, 2, 0], anchored: false, showArrows: false});
+        const block4a = new InverseSawhorse({
+            minZ1: (49.5/60), maxZ1: (25.25/60), minZ2: (39.5/60), maxZ2: (35/60), minZ3: (40/60), maxZ3: (40/60), minZ4: (29.5/60), maxZ4: (50/60),
+            color: 0x828282, position: [2, 4, 0], anchored: false, showArrows: false});
+        const block4ra = new InverseSawhorse({
+            minZ1: (49.5/60), maxZ1: (25.25/60), minZ2: (40/60), maxZ2: (40/60), minZ3: (39.5/60), maxZ3: (35/60), minZ4: (29.5/60), maxZ4: (50/60),
+            color: 0x828282, position: [4, 2, 0], anchored: false, showArrows: false});
+        const block5a = new InverseSawhorse({
+            minZ1: (39.5/60), maxZ1: (35/60), minZ2: (39.5/60), maxZ2: (35/60), minZ3: (29.5/60), maxZ3: (50/60), minZ4: (29.5/60), maxZ4: (50/60),
+            color: 0x828282, position: [0, 4, 0], anchored: false, showArrows: false});
+        const block6a = new InverseSawhorse({
+            minZ1: (29.5/60), maxZ1: (50/60), minZ2: (29.5/60), maxZ2: (50/60), minZ3: (20/60), maxZ3: 1, minZ4: (20/60), maxZ4: 1,
+            color: 0x828282, position: [0, 2, 0], anchored: false, showArrows: false});
 
-        block1a.addToScene(this.scene);
+        // side b
+        const block1b = new InverseSawhorse({
+            minZ1: (49.5/60), maxZ1: (25.25/60), minZ2: 1, maxZ2: (10.4/60), minZ3: (40/60), maxZ3: (40/60), minZ4: (49.5/60), maxZ4: (25.25/60),
+            color: 0x828282, position: [-4, 4, 0], anchored: false, showArrows: false});
+        const block2b = new InverseSawhorse({
+            minZ1: (29.5/60), maxZ1: (50/60), minZ2: (40/60), maxZ2: (40/60), minZ3: (20/60), maxZ3: 1, minZ4: (29.5/60), maxZ4: (50/60),
+            color: 0x828282, position: [-2, 2, 0], anchored: false, showArrows: false});
+        const block4b = new InverseSawhorse({
+            minZ1: (40/60), maxZ1: (40/60), minZ2: (49.5/60), maxZ2: (25.25/60), minZ3: (29.5/60), maxZ3: (50/60),  minZ4: (39.5/60), maxZ4: (35/60),
+            color: 0x828282, position: [-4, 2, 0], anchored: false, showArrows: false});
+        const block4rb = new InverseSawhorse({
+            minZ1: (39.5/60), maxZ1: (35/60), minZ2: (49.5/60), maxZ2: (25.25/60), minZ3: (29.5/60), maxZ3: (50/60), minZ4: (40/60), maxZ4: (40/60),
+            color: 0x828282, position: [-2, 4, 0], anchored: false, showArrows: false});
+        const block5b = new InverseSawhorse({
+            minZ1: (29.5/60), maxZ1: (50/60), minZ2: (39.5/60), maxZ2: (35/60), minZ3: (29.5/60), maxZ3: (50/60), minZ4: (39.5/60), maxZ4: (35/60),
+            color: 0x828282, position: [-4, 0, 0], anchored: false, showArrows: false});
+        const block6b = new InverseSawhorse({
+            minZ1: (20/60), maxZ1: 1, minZ2: (29.5/60), maxZ2: (50/60), minZ3: (20/60), maxZ3: 1, minZ4: (29.5/60), maxZ4: (50/60),
+            color: 0x828282, position: [-2, 0, 0], anchored: false, showArrows: false});
+
+
+
         block3.addToScene(this.scene);
+        // side a
+        block1a.addToScene(this.scene);
+        block2a.addToScene(this.scene);
+        block4a.addToScene(this.scene);
+        block4ra.addToScene(this.scene);
+        block5a.addToScene(this.scene);
+        block6a.addToScene(this.scene);
+        // side b
+        block1b.addToScene(this.scene);
+        block2b.addToScene(this.scene);
+        block4b.addToScene(this.scene);
+        block4rb.addToScene(this.scene)
+        block5b.addToScene(this.scene);
+        block6b.addToScene(this.scene);
 
-        this.blocks = [block1a, block3];
+        this.blocks = [block3, block1a, block2a, block4a, block4ra, block5a, block6a,
+                               block1b, block2b, block4b, block4rb, block5b, block6b];
     }
 
     animate(t, animPhase) {
