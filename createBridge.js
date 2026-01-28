@@ -3,7 +3,6 @@ import { computeBridgeQuadPoints, isBridgeFlatForAllT, isQuadPlanarAtCurrentT } 
 
 // createBridge.js: Create a quad mesh bridging two edges from two blocks
 //
-// to add this in your code you can:
 // createBridge(block1, edge1, block2, edge2, options)
 //    returns { mesh, update, dispose, meta }
 //

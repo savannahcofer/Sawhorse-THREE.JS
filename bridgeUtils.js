@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 // bridgeUtils.js - Utilities for testing and computing a quad "bridge" between two block edges
 //
-// Public API:
+// Functions
 // - normalizeEdge(edge)
 // - getWorldVertex(block, vertexIndex)
 // - getWorldEdgeEndpoints(block, edge)

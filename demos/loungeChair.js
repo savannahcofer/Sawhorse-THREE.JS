@@ -1,5 +1,5 @@
-// Three Block Chain Demo
-// Shows three connected blocks in a chain with sequential animation
+// Lounge Chair Demo
+
 
 import { SawhorseBlock } from '../SawhorseBlock.js';
 import { BridgeManager } from '../BridgeManager.js';
