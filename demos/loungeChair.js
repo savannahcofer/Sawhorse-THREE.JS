@@ -5,7 +5,7 @@ import { SawhorseBlock } from '../SawhorseBlock.js';
 import { BridgeManager } from '../BridgeManager.js';
 import { getWorldVertex } from '../bridgeUtils.js';
 
-const CHAIR_BLOCK_COLOR = 0x5edcff;
+const CHAIR_BLOCK_COLOR = 0x5a9de6; //0x5edcff;
 const CHAIR_EDGE_COLOR = 0x378ea6;
 
 export class LoungeChairDemo {
@@ -80,8 +80,8 @@ export class LoungeChairDemo {
         const row6block3 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.66, h4:0.66, color:CHAIR_BLOCK_COLOR, edgeColor:CHAIR_EDGE_COLOR, position:[xOffset,13.25,0],
             antiblock: true, minZ: 0.5, showArrows: false});
         const row6block4 = new SawhorseBlock({ h1:0.2, h2:0.2, h3:0.66, h4:0.66, 
-            color: xOffset === 6 ? 0xF2970C : CHAIR_BLOCK_COLOR, 
-            edgeColor: xOffset === 6 ? 0x000000 : CHAIR_EDGE_COLOR, 
+            color: CHAIR_BLOCK_COLOR,// xOffset === 6 ? 0xF2970C : CHAIR_BLOCK_COLOR,
+            edgeColor: CHAIR_EDGE_COLOR, //xOffset === 6 ? 0x000000 : CHAIR_EDGE_COLOR,
             position:[xOffset,13.25,0],
             antiblock: true, minZ: 0.5, showArrows: false});
 

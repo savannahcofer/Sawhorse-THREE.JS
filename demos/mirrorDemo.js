@@ -20,7 +20,7 @@ export class MirrorDemo {
         // side a
         const block1a = new InverseSawhorse({
             minZ1: 1, maxZ1: (10.4/60), minZ2: (49.5/60), maxZ2: (25.25/60), minZ3: (49.5/60), maxZ3: (25.25/60), minZ4: (40/60), maxZ4: (40/60),
-            position: [4, 4, 0], ...blockStyle});
+            position: [4, 4, 0], ...blockStyle, color: 0xF2970C, edgeColor: 0x000000, topEdgeColor: 0x000000});
         const block2a = new InverseSawhorse({
             minZ1: (40/60), maxZ1: (40/60), minZ2: (29.5/60), maxZ2: (50/60), minZ3: (29.5/60), maxZ3: (50/60), minZ4: (20/60), maxZ4: 1,
             position: [2, 2, 0], ...blockStyle});
